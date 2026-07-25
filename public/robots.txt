@@ -1,7 +1,5 @@
 User-agent: *
 Allow: /
-
 # Block thank-you page from indexing (no SEO value)
 Disallow: /thank-you/
-
-Sitemap: https://www.hyderabadpropertyadvisors.in/sitemap-index.xml
+Sitemap: https://www.hydpropertyadvisors.in/sitemap-index.xml
