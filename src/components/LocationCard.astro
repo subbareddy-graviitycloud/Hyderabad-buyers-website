@@ -1,0 +1,22 @@
+---
+import type { CollectionEntry } from 'astro:content';
+interface Props { location: CollectionEntry<'locations'> }
+const { location } = Astro.props;
+const d = location.data;
+const fmt = (n: number) => '₹' + n.toLocaleString('en-IN');
+---
+
+<a href={`/locations/${location.id}/`}
+  class="group block bg-paper border border-line rounded-2xl shadow-card p-5 hover:border-banyan transition-colors">
+  <div class="flex items-start justify-between gap-3 mb-2">
+    <h3 class="font-bold text-lg group-hover:text-banyan">{d.title}</h3>
+    <span class="text-xs font-semibold bg-banyan-tint text-banyan px-2.5 py-1 rounded-full whitespace-nowrap">
+      ORR {d.distanceOrrKm} km
+    </span>
+  </div>
+  <p class="text-sm text-ink-soft leading-relaxed mb-4">{d.tagline}</p>
+  <div class="flex items-center justify-between text-sm">
+    <span class="font-semibold text-ink">{fmt(d.priceMin)}–{fmt(d.priceMax)}<span class="text-xs text-ink-soft">/sq yd</span></span>
+    <span class="text-banyan font-semibold text-xs group-hover:underline">View plots →</span>
+  </div>
+</a>

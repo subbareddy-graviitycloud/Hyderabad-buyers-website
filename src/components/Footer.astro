@@ -1,0 +1,77 @@
+---
+import { getCollection } from 'astro:content';
+import { SITE, waLink } from '../data/site';
+import { PROPERTY_TYPES, hubFor } from '../data/propertyTypes';
+
+const locations = (await getCollection('locations')).sort((a, b) => a.data.order - b.data.order);
+const year = new Date().getFullYear();
+---
+
+<footer class="bg-banyan-deep text-white mt-16">
+  <div class="mx-auto max-w-6xl px-4 py-12 grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
+    <div>
+      <p class="font-display font-bold text-xl mb-2">{SITE.name}</p>
+      <p class="text-sm text-white/70 leading-relaxed mb-4">{SITE.tagline}.</p>
+      <a href={`tel:${SITE.phone}`} class="block text-marigold font-semibold mb-1">{SITE.phoneDisplay}</a>
+      <a href={`mailto:${SITE.email}`} class="block text-sm text-white/70 hover:text-white">{SITE.email}</a>
+      <p class="text-sm text-white/50 mt-3">
+        {SITE.address.street}, {SITE.address.locality}, {SITE.address.region} {SITE.address.postalCode}
+      </p>
+    </div>
+
+    <nav aria-label="Locations">
+      <p class="font-semibold mb-3 text-white/90">Browse by Location</p>
+      <ul class="space-y-2">
+        {locations.map((l) => (
+          <li>
+            <a href={`/locations/${l.id}/`} class="text-sm text-white/70 hover:text-marigold">
+              Properties in {l.data.title}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+
+    <nav aria-label="Popular searches">
+      <p class="font-semibold mb-3 text-white/90">Popular Searches</p>
+      <ul class="space-y-2">
+        <li><a href="/plots/buy-hmda-plots-in-raviryal/" class="text-sm text-white/70 hover:text-marigold">HMDA Open Plots in Raviryal</a></li>
+        <li><a href="/plots/buy-open-plots-in-pharma-city/" class="text-sm text-white/70 hover:text-marigold">Open Plots near Pharma City</a></li>
+        <li><a href="/plots/buy-open-plots-in-adibatla/" class="text-sm text-white/70 hover:text-marigold">Open Plots near Adibatla</a></li>
+        <li><a href="/plots/buy-dtcp-plots-in-srisailam-highway/" class="text-sm text-white/70 hover:text-marigold">DTCP Plots on Srisailam Highway</a></li>
+        <li><a href="/flats/buy-2-bhk-flats-in-adibatla/" class="text-sm text-white/70 hover:text-marigold">2 BHK Flats in Adibatla</a></li>
+        <li><a href="/flats/buy-ready-to-move-flats-in-tukkuguda/" class="text-sm text-white/70 hover:text-marigold">Ready to Move Flats, Tukkuguda</a></li>
+        <li><a href="/villas/buy-luxury-villas-in-tukkuguda/" class="text-sm text-white/70 hover:text-marigold">Luxury Villas in Tukkuguda</a></li>
+        <li><a href="/plots-near-orr-hyderabad/" class="text-sm text-white/70 hover:text-marigold">Properties Near ORR</a></li>
+      </ul>
+    </nav>
+
+    <nav aria-label="Buyer resources">
+      <p class="font-semibold mb-3 text-white/90">Buyer Resources</p>
+      <ul class="space-y-2">
+        <li><a href="/blog/how-to-buy-a-plot-safely/" class="text-sm text-white/70 hover:text-marigold">How to Buy a Plot Safely</a></li>
+        <li><a href="/blog/hmda-vs-dtcp-explained/" class="text-sm text-white/70 hover:text-marigold">HMDA vs DTCP Explained</a></li>
+        <li><a href="/blog/first-time-plot-buyers-guide/" class="text-sm text-white/70 hover:text-marigold">First-Time Buyer's Guide</a></li>
+        <li><a href="/plots/" class="text-sm text-white/70 hover:text-marigold">All Plots &amp; Land</a></li>
+        <li><a href="/flats/" class="text-sm text-white/70 hover:text-marigold">All Flats &amp; Apartments</a></li>
+        <li><a href="/villas/" class="text-sm text-white/70 hover:text-marigold">All Villas &amp; Houses</a></li>
+        <li><a href="/blog/" class="text-sm text-white/70 hover:text-marigold">All Buyer Guides</a></li>
+        <li>
+          <a href={waLink('Hi! Please send me your current plot price list.')} class="text-sm font-semibold text-marigold hover:underline">
+            WhatsApp: Get Price List →
+          </a>
+        </li>
+      </ul>
+    </nav>
+  </div>
+
+  <div class="border-t border-white/10">
+    <div class="mx-auto max-w-6xl px-4 py-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-white/50">
+      <p>© {year} {SITE.legalName}. All rights reserved.</p>
+      <p>
+        Prices are indicative guide prices and subject to change. Verify all approvals and documents independently
+        before purchase.
+      </p>
+    </div>
+  </div>
+</footer>

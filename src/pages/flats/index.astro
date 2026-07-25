@@ -1,0 +1,79 @@
+---
+/** Category hub: Flats in Hyderabad's southern corridor. */
+import { getCollection } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import PropertyCard from '../../components/PropertyCard.astro';
+import LeadForm from '../../components/LeadForm.astro';
+import FAQ from '../../components/FAQ.astro';
+import CTABanner from '../../components/CTABanner.astro';
+import { PROPERTY_TYPES, hubFor } from '../../data/propertyTypes';
+import { faqSchema } from '../../lib/schema';
+
+const types = PROPERTY_TYPES.filter((t) => t.kind === 'flat');
+const locations = (await getCollection('locations')).sort((a, b) => a.data.order - b.data.order);
+const flatLocations = locations.filter((l) => ['adibatla', 'tukkuguda', 'maheshwaram', 'raviryal', 'kongara-kalan'].includes(l.id));
+const locationById = new Map(locations.map((l) => [l.id, l.data.title]));
+const inventory = (await getCollection('properties')).filter((p) => p.data.category === 'flat');
+
+const faqs = [
+  { q: 'Why buy a flat in the southern corridor instead of west Hyderabad?', a: 'Value and trajectory. A 2 BHK that costs ₹80 lakh–1.2 crore around Gachibowli costs ₹45–70 lakh in the Adibatla–Tukkuguda belt, while jobs (TCS Adibatla, aerospace SEZ, airport zone) keep moving south. You trade today\u2019s commute for tomorrow\u2019s growth at a 30–40% discount.' },
+  { q: 'Are these projects RERA registered?', a: 'We list only RERA-registered apartment projects and verify the registration number, sanctioned plan, land title and the builder\u2019s delivery record before recommending any tower. The RERA number is shared with every price sheet.' },
+  { q: 'Ready-to-move or under-construction — which is better?', a: 'Ready-to-move removes delivery risk and saves 5% GST, but under-construction usually prices 10–15% lower with staged payments. If you need the home within months or are stretching the budget, go completed; if you can wait and want maximum value, book early in a verified project.' },
+];
+const title = '2 & 3 BHK Flats in Hyderabad | Ready to Move & New Launch Apartments';
+const description = 'RERA-verified 2 BHK & 3 BHK flats near the airport, Adibatla & Tukkuguda from ₹45 lakh. Ready-to-move and new-launch apartments with free site visits.';
+---
+
+<Layout title={title} description={description} jsonLd={[faqSchema(faqs)]} waContext="flats in Hyderabad">
+  <div class="mx-auto max-w-6xl px-4 pt-6">
+    <Breadcrumbs crumbs={[{ label: 'Home', href: '/' }, { label: 'Flats' }]} />
+  </div>
+  <section class="mx-auto max-w-6xl px-4 pb-10">
+    <h1 class="font-display text-3xl sm:text-4xl font-bold mb-3">Flats in Hyderabad — 2 &amp; 3 BHK in the Airport–Adibatla Belt</h1>
+    <p class="text-lg text-ink-soft max-w-3xl mb-8">
+      RERA-registered apartments from ₹45 lakh, minutes from TCS Adibatla, the aerospace SEZ and the airport —
+      the same specifications west Hyderabad sells for nearly double.
+    </p>
+
+    <h2 class="text-2xl font-bold mb-4">Browse Flats by Type &amp; Location</h2>
+    <div class="grid gap-4 sm:grid-cols-2 mb-12">
+      {types.map((t) => (
+        <div class="bg-paper border border-line rounded-2xl p-5 shadow-card">
+          <h3 class="font-bold mb-1">{t.name}</h3>
+          <p class="text-xs font-semibold text-banyan mb-1.5">{t.priceBand}</p>
+          <p class="text-sm text-ink-soft leading-relaxed mb-3">{t.blurb}</p>
+          <ul class="flex flex-wrap gap-1.5">
+            {flatLocations.map((l) => (
+              <li>
+                <a href={`${hubFor(t.kind)}/buy-${t.slug}-in-${l.id}/`}
+                  class="text-xs font-medium bg-banyan-tint text-banyan rounded-full px-2.5 py-1 hover:bg-banyan hover:text-white transition-colors">
+                  {l.data.title}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+
+    {inventory.length > 0 && (
+      <>
+        <h2 class="text-2xl font-bold mb-5">Live Apartment Projects</h2>
+        <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 mb-12">
+          {inventory.map((p) => (
+            <PropertyCard property={p} locationTitle={locationById.get(p.data.location) ?? p.data.location} />
+          ))}
+        </div>
+      </>
+    )}
+
+    <div class="grid gap-8 lg:grid-cols-2 items-start">
+      <FAQ faqs={faqs} heading="Flat Buyer FAQs" />
+      <LeadForm heading="Find My Flat" sub="2 or 3 BHK, budget and move-in timeline — we'll send matching RERA projects within 30 minutes." context="Flats hub enquiry" />
+    </div>
+  </section>
+  <section class="mx-auto max-w-6xl px-4 pb-8">
+    <CTABanner heading="Tour 3–4 verified apartment projects in one trip" sub="Free guided visit with floor plans and cost sheets in hand." context="flats in Hyderabad" />
+  </section>
+</Layout>

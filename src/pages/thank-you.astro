@@ -1,0 +1,28 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { SITE, waLink } from '../data/site';
+---
+
+<Layout
+  title="Thank You — We're On It"
+  description="Your enquiry has been received. A local plot expert will contact you shortly."
+  noindex={true}
+  waContext="my enquiry"
+>
+  <div class="mx-auto max-w-2xl px-4 py-20 text-center">
+    <div class="w-16 h-16 rounded-full bg-banyan-tint text-banyan grid place-items-center mx-auto mb-6 text-3xl">✓</div>
+    <h1 class="font-display text-3xl sm:text-4xl font-bold mb-3">Thank you — we're on it.</h1>
+    <p class="text-ink-soft mb-8">
+      A local plot expert will call you within 30 minutes (9 AM–7 PM). Meanwhile, feel free to jump the queue on WhatsApp.
+    </p>
+    <div class="flex flex-wrap justify-center gap-3 mb-12">
+      <a href={waLink('Hi! I just sent an enquiry through your website.')} target="_blank" rel="noopener"
+        class="rounded-lg bg-whatsapp text-white font-bold px-6 py-3 text-sm">Message us on WhatsApp</a>
+      <a href={`tel:${SITE.phone}`} class="rounded-lg border-2 border-banyan text-banyan font-bold px-6 py-3 text-sm">Call {SITE.phoneDisplay}</a>
+    </div>
+    <p class="text-sm text-ink-soft">
+      While you wait: read <a href="/blog/how-to-buy-a-plot-safely/" class="text-banyan underline underline-offset-2">How to Buy a Plot Safely</a> —
+      the 10-step checklist we use ourselves.
+    </p>
+  </div>
+</Layout>

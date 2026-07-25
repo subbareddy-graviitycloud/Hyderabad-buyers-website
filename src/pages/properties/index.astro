@@ -1,0 +1,34 @@
+---
+import { getCollection } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import PropertyCard from '../../components/PropertyCard.astro';
+import LeadForm from '../../components/LeadForm.astro';
+
+const properties = (await getCollection('properties')).sort((a, b) => Number(b.data.featured) - Number(a.data.featured));
+const locations = await getCollection('locations');
+const locationById = new Map(locations.map((l) => [l.id, l.data.title]));
+
+const title = 'Verified Plot Ventures in Hyderabad | HMDA & Gated Projects';
+const description =
+  'Browse title-verified plot ventures across Future City, Pharma City, Raviryal, Adibatla and more. HMDA/DTCP approved, bank-loan eligible, free site visits.';
+---
+
+<Layout title={title} description={description} waContext="your current plot ventures">
+  <div class="mx-auto max-w-6xl px-4 pt-6">
+    <Breadcrumbs crumbs={[{ label: 'Home', href: '/' }, { label: 'Properties' }]} />
+    <h1 class="font-display text-3xl sm:text-4xl font-bold mb-2">Verified Plot Ventures</h1>
+    <p class="text-ink-soft max-w-2xl mb-8">
+      Every venture below has passed our four-filter check: approval verified on official portals, 30-year title review,
+      developer track record, and our own site inspection.
+    </p>
+    <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 mb-14">
+      {properties.map((p) => (
+        <PropertyCard property={p} locationTitle={locationById.get(p.data.location) ?? p.data.location} />
+      ))}
+    </div>
+    <div class="max-w-3xl mb-8">
+      <LeadForm heading="Want the full inventory list?" sub="We list only a sample online. Get the complete live availability sheet on WhatsApp." context="Full inventory request" />
+    </div>
+  </div>
+</Layout>

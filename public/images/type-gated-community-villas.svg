@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" role="img" aria-label="GATED COMMUNITY VILLAS">
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#14432f"/><stop offset="1" stop-color="#1e5a41"/></linearGradient></defs>
+<rect width="800" height="450" fill="url(#g)"/>
+<rect x="130" y="310" width="150" height="110" fill="#ffffff" fill-opacity="0.2" rx="4"/><path d="M118 312 L205 245 L292 312 Z" fill="#ffffff" fill-opacity="0.26"/><rect x="190" y="355" width="32" height="65" fill="#0d3d2b" fill-opacity="0.35" rx="3"/><rect x="330" y="310" width="150" height="110" fill="#EDA413" fill-opacity="0.92" rx="4"/><path d="M318 312 L405 245 L492 312 Z" fill="#EDA413" fill-opacity="0.98"/><rect x="390" y="355" width="32" height="65" fill="#0d3d2b" fill-opacity="0.35" rx="3"/><rect x="530" y="310" width="150" height="110" fill="#ffffff" fill-opacity="0.2" rx="4"/><path d="M518 312 L605 245 L692 312 Z" fill="#ffffff" fill-opacity="0.26"/><rect x="590" y="355" width="32" height="65" fill="#0d3d2b" fill-opacity="0.35" rx="3"/><line x1="80" y1="422" x2="720" y2="422" stroke="#ffffff" stroke-opacity="0.4" stroke-width="4"/>
+<text x="60" y="80" font-family="Georgia, serif" font-size="34" font-weight="bold" fill="#ffffff" fill-opacity="0.95">GATED COMMUNITY VILLAS</text>
+<text x="60" y="108" font-family="Arial, sans-serif" font-size="15" fill="#ffffff" fill-opacity="0.6">Hyderabad southern corridor · verified inventory</text>
+</svg>

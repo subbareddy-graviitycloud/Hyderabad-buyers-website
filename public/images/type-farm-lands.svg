@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" role="img" aria-label="FARM LANDS">
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#1a4d2e"/><stop offset="1" stop-color="#2d6a4f"/></linearGradient></defs>
+<rect width="800" height="450" fill="url(#g)"/>
+<path d="M60 150 Q 400 132 740 150" stroke="#ffffff" stroke-opacity="0.18" stroke-width="4" fill="none"/><path d="M60 195 Q 400 177 740 195" stroke="#ffffff" stroke-opacity="0.18" stroke-width="4" fill="none"/><path d="M60 240 Q 400 222 740 240" stroke="#a3e635" stroke-opacity="0.9" stroke-width="4" fill="none"/><path d="M60 285 Q 400 267 740 285" stroke="#ffffff" stroke-opacity="0.18" stroke-width="4" fill="none"/><path d="M60 330 Q 400 312 740 330" stroke="#ffffff" stroke-opacity="0.18" stroke-width="4" fill="none"/><path d="M60 375 Q 400 357 740 375" stroke="#ffffff" stroke-opacity="0.18" stroke-width="4" fill="none"/>
+<text x="60" y="80" font-family="Georgia, serif" font-size="34" font-weight="bold" fill="#ffffff" fill-opacity="0.95">FARM LANDS</text>
+<text x="60" y="108" font-family="Arial, sans-serif" font-size="15" fill="#ffffff" fill-opacity="0.6">Hyderabad southern corridor · verified inventory</text>
+</svg>

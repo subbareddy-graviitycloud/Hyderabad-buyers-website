@@ -1,0 +1,85 @@
+---
+/** Plot investment calculator — pure client-side, tiny JS footprint. */
+---
+
+<section class="bg-paper border border-line rounded-2xl shadow-card p-6 sm:p-8" id="calculator">
+  <h2 class="text-2xl font-bold mb-1.5">Plot Investment Calculator</h2>
+  <p class="text-sm text-ink-soft mb-6">
+    Estimate your total cost and potential future value. Appreciation is an assumption you control — not a promise.
+  </p>
+
+  <div class="grid gap-6 lg:grid-cols-2">
+    <div class="grid gap-4">
+      <label class="block">
+        <span class="text-sm font-medium">Plot size (sq yd)</span>
+        <input id="calc-size" type="number" value="167" min="50" max="2000"
+          class="mt-1 w-full rounded-lg border border-line bg-canvas px-3.5 py-2.5 text-sm" />
+      </label>
+      <label class="block">
+        <span class="text-sm font-medium">Price per sq yd (₹)</span>
+        <input id="calc-price" type="number" value="30000" min="5000" step="500"
+          class="mt-1 w-full rounded-lg border border-line bg-canvas px-3.5 py-2.5 text-sm" />
+      </label>
+      <label class="block">
+        <span class="text-sm font-medium">Expected annual appreciation: <output id="calc-rate-out" class="font-bold text-banyan">12%</output></span>
+        <input id="calc-rate" type="range" min="4" max="25" value="12" class="mt-2 w-full accent-[#175E43]" />
+      </label>
+      <label class="block">
+        <span class="text-sm font-medium">Holding period: <output id="calc-years-out" class="font-bold text-banyan">5 years</output></span>
+        <input id="calc-years" type="range" min="1" max="15" value="5" class="mt-2 w-full accent-[#175E43]" />
+      </label>
+    </div>
+
+    <div class="rounded-xl bg-banyan-tint p-6 grid content-center gap-4">
+      <div>
+        <p class="text-xs text-ink-soft">Plot cost today</p>
+        <p id="calc-cost" class="font-display text-2xl font-bold">—</p>
+      </div>
+      <div>
+        <p class="text-xs text-ink-soft">+ Registration (~7.5%) → total investment</p>
+        <p id="calc-total" class="font-display text-2xl font-bold">—</p>
+      </div>
+      <div class="border-t border-banyan/20 pt-4">
+        <p class="text-xs text-ink-soft">Estimated value after <span class="calc-years-txt">5</span> years</p>
+        <p id="calc-future" class="font-display text-3xl font-bold text-banyan">—</p>
+        <p id="calc-gain" class="text-sm font-semibold text-banyan-deep mt-1"></p>
+      </div>
+      <a href="#lead-form"
+        class="mt-2 rounded-lg bg-marigold hover:bg-marigold-deep text-ink text-center font-bold py-3 text-sm transition-colors">
+        Get Plots Matching This Budget
+      </a>
+    </div>
+  </div>
+</section>
+
+<script>
+  const $ = (id: string) => document.getElementById(id) as HTMLInputElement;
+  const fmt = (n: number) =>
+    '₹' + Math.round(n).toLocaleString('en-IN');
+
+  function recalc() {
+    const size = +$('calc-size').value || 0;
+    const price = +$('calc-price').value || 0;
+    const rate = +$('calc-rate').value;
+    const years = +$('calc-years').value;
+
+    const cost = size * price;
+    const total = cost * 1.075;
+    const future = cost * Math.pow(1 + rate / 100, years);
+
+    ($('calc-rate-out') as unknown as HTMLOutputElement).value = rate + '%';
+    ($('calc-years-out') as unknown as HTMLOutputElement).value = years + (years === 1 ? ' year' : ' years');
+    document.querySelectorAll('.calc-years-txt').forEach((el) => (el.textContent = String(years)));
+
+    $('calc-cost').textContent = fmt(cost);
+    $('calc-total').textContent = fmt(total);
+    $('calc-future').textContent = fmt(future);
+    document.getElementById('calc-gain')!.textContent =
+      cost > 0 ? `≈ ${((future / cost - 1) * 100).toFixed(0)}% growth on plot value` : '';
+  }
+
+  ['calc-size', 'calc-price', 'calc-rate', 'calc-years'].forEach((id) =>
+    $(id)?.addEventListener('input', recalc)
+  );
+  recalc();
+</script>

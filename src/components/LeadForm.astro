@@ -1,0 +1,201 @@
+---
+/**
+ * Conversion-focused buyer lead form.
+ * - Posts to Web3Forms (configure key in src/data/site.ts) → lands in your email.
+ * - If the key isn't configured or the network fails, it opens WhatsApp with
+ *   the enquiry pre-filled, so a lead is never lost.
+ */
+import { getCollection } from 'astro:content';
+import { SITE } from '../data/site';
+
+interface Props {
+  heading?: string;
+  sub?: string;
+  /** Page context, e.g. "HMDA Plots in Raviryal" — attached to the lead */
+  context?: string;
+  /** Preselect a location slug in the dropdown */
+  defaultLocation?: string;
+  id?: string;
+}
+
+const {
+  heading = 'Book Your Free Site Visit',
+  sub = 'Tell us what you\u2019re looking for — a local expert will call you within 30 minutes (9 AM–7 PM).',
+  context = 'General enquiry',
+  defaultLocation = '',
+  id = 'lead-form',
+} = Astro.props;
+
+const locations = (await getCollection('locations')).sort((a, b) => a.data.order - b.data.order);
+---
+
+<section id={id} class="scroll-mt-24">
+  <div class="bg-paper border border-line rounded-2xl shadow-card p-6 sm:p-8">
+    <h2 class="text-2xl font-bold mb-1.5">{heading}</h2>
+    <p class="text-sm text-ink-soft mb-6">{sub}</p>
+
+    <form
+      class="lead-form grid gap-4 sm:grid-cols-2"
+      method="POST"
+      action="https://api.web3forms.com/submit"
+      data-context={context}
+      data-wa={SITE.whatsapp}
+      data-key={SITE.web3formsKey}
+    >
+      <input type="hidden" name="access_key" value={SITE.web3formsKey} />
+      <input type="hidden" name="subject" value={`New buyer lead — ${context}`} />
+      <input type="hidden" name="from_name" value={SITE.name} />
+      <input type="checkbox" name="botcheck" class="hidden" style="display:none" tabindex="-1" aria-hidden="true" />
+
+      <div>
+        <label for={`${id}-name`} class="block text-sm font-medium mb-1">Full name *</label>
+        <input
+          id={`${id}-name`} name="name" type="text" required autocomplete="name"
+          class="w-full rounded-lg border border-line bg-canvas px-3.5 py-2.5 text-sm"
+          placeholder="Your name"
+        />
+      </div>
+
+      <div>
+        <label for={`${id}-phone`} class="block text-sm font-medium mb-1">Mobile number *</label>
+        <input
+          id={`${id}-phone`} name="phone" type="tel" required autocomplete="tel"
+          inputmode="numeric" pattern="[0-9+ ]{10,15}"
+          class="w-full rounded-lg border border-line bg-canvas px-3.5 py-2.5 text-sm"
+          placeholder="98765 43210"
+        />
+      </div>
+
+      <div>
+        <label for={`${id}-email`} class="block text-sm font-medium mb-1">Email</label>
+        <input
+          id={`${id}-email`} name="email" type="email" autocomplete="email"
+          class="w-full rounded-lg border border-line bg-canvas px-3.5 py-2.5 text-sm"
+          placeholder="you@example.com"
+        />
+      </div>
+
+      <div>
+        <label for={`${id}-budget`} class="block text-sm font-medium mb-1">Budget *</label>
+        <select id={`${id}-budget`} name="budget" required class="w-full rounded-lg border border-line bg-canvas px-3.5 py-2.5 text-sm">
+          <option value="">Select budget</option>
+          <option>Under ₹25 lakh</option>
+          <option>₹25–40 lakh</option>
+          <option>₹40–60 lakh</option>
+          <option>₹60 lakh–1 crore</option>
+          <option>Above ₹1 crore</option>
+        </select>
+      </div>
+
+      <div>
+        <label for={`${id}-location`} class="block text-sm font-medium mb-1">Preferred location</label>
+        <select id={`${id}-location`} name="preferred_location" class="w-full rounded-lg border border-line bg-canvas px-3.5 py-2.5 text-sm">
+          <option value="">Open to suggestions</option>
+          {locations.map((l) => (
+            <option value={l.data.title} selected={l.id === defaultLocation}>{l.data.title}</option>
+          ))}
+        </select>
+      </div>
+
+      <div>
+        <label for={`${id}-when`} class="block text-sm font-medium mb-1">When do you want to buy? *</label>
+        <select id={`${id}-when`} name="timeline" required class="w-full rounded-lg border border-line bg-canvas px-3.5 py-2.5 text-sm">
+          <option value="">Select timeline</option>
+          <option>Immediately (this month)</option>
+          <option>Within 3 months</option>
+          <option>3–6 months</option>
+          <option>Just researching</option>
+        </select>
+      </div>
+
+      <div class="sm:col-span-2">
+        <label for={`${id}-msg`} class="block text-sm font-medium mb-1">Message</label>
+        <textarea
+          id={`${id}-msg`} name="message" rows="3"
+          class="w-full rounded-lg border border-line bg-canvas px-3.5 py-2.5 text-sm"
+          placeholder="E.g. Looking for an east-facing 200 sq yd HMDA plot…"></textarea>
+      </div>
+
+      <div class="sm:col-span-2 grid gap-3 sm:grid-cols-3 pt-1">
+        <button
+          type="submit" data-cta="Book Free Site Visit"
+          class="rounded-lg bg-marigold hover:bg-marigold-deep text-ink font-bold py-3 text-sm shadow-card transition-colors"
+        >
+          Book Free Site Visit
+        </button>
+        <button
+          type="submit" data-cta="Request Price"
+          class="rounded-lg bg-banyan hover:bg-banyan-deep text-white font-bold py-3 text-sm shadow-card transition-colors"
+        >
+          Request Price
+        </button>
+        <button
+          type="submit" data-cta="Talk to an Expert"
+          class="rounded-lg border-2 border-banyan text-banyan hover:bg-banyan-tint font-bold py-3 text-sm transition-colors"
+        >
+          Talk to an Expert
+        </button>
+      </div>
+
+      <p class="sm:col-span-2 text-xs text-ink-soft">
+        No spam, no sharing your number with third parties. By submitting you agree to be contacted about matching plots.
+      </p>
+    </form>
+  </div>
+</section>
+
+<script>
+  // Progressive enhancement: submit via fetch; fall back to WhatsApp if the
+  // form key isn't configured or the request fails. Works for every LeadForm
+  // instance on the page.
+  document.querySelectorAll<HTMLFormElement>('form.lead-form').forEach((form) => {
+    let cta = 'Book Free Site Visit';
+    form.querySelectorAll<HTMLButtonElement>('button[data-cta]').forEach((b) =>
+      b.addEventListener('click', () => (cta = b.dataset.cta || cta))
+    );
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const data = new FormData(form);
+      data.set('cta', cta);
+      data.set('page', location.href);
+      data.set('context', form.dataset.context || '');
+
+      const buttons = form.querySelectorAll<HTMLButtonElement>('button[type=submit]');
+      buttons.forEach((b) => (b.disabled = true));
+
+      const toWhatsApp = () => {
+        const msg =
+          `New enquiry (${cta})%0A` +
+          `Context: ${encodeURIComponent(form.dataset.context || '')}%0A` +
+          `Name: ${encodeURIComponent(String(data.get('name') || ''))}%0A` +
+          `Phone: ${encodeURIComponent(String(data.get('phone') || ''))}%0A` +
+          `Budget: ${encodeURIComponent(String(data.get('budget') || ''))}%0A` +
+          `Location: ${encodeURIComponent(String(data.get('preferred_location') || 'Open'))}%0A` +
+          `Timeline: ${encodeURIComponent(String(data.get('timeline') || ''))}%0A` +
+          `Message: ${encodeURIComponent(String(data.get('message') || ''))}`;
+        window.open(`https://wa.me/${form.dataset.wa}?text=${msg}`, '_blank');
+        window.location.href = '/thank-you/';
+      };
+
+      // Key not configured yet → go straight to WhatsApp fallback.
+      if (!form.dataset.key || form.dataset.key === 'YOUR_WEB3FORMS_ACCESS_KEY') {
+        toWhatsApp();
+        return;
+      }
+
+      try {
+        const res = await fetch(form.action, { method: 'POST', body: data });
+        if (res.ok) {
+          window.location.href = '/thank-you/';
+        } else {
+          toWhatsApp();
+        }
+      } catch {
+        toWhatsApp();
+      } finally {
+        buttons.forEach((b) => (b.disabled = false));
+      }
+    });
+  });
+</script>

@@ -1,0 +1,85 @@
+---
+import { getCollection } from 'astro:content';
+import Layout from '../layouts/Layout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import LeadForm from '../components/LeadForm.astro';
+import PropertyCard from '../components/PropertyCard.astro';
+import FAQ from '../components/FAQ.astro';
+import CTABanner from '../components/CTABanner.astro';
+import { faqSchema } from '../lib/schema';
+
+const locations = (await getCollection('locations')).sort((a, b) => a.data.order - b.data.order);
+const properties = (await getCollection('properties')).filter((p) => p.data.featured);
+const locationById = new Map(locations.map((l) => [l.id, l.data.title]));
+const fmt = (n: number) => '₹' + n.toLocaleString('en-IN');
+
+const faqs = [
+  {
+    q: 'Which area near Hyderabad has the best investment plots right now?',
+    a: 'It depends on horizon: for 3–5 years, near-ORR markets (Raviryal, Kongara Kalan, Adibatla) offer certainty; for 5–10 years, the Future City belt and Maheshwaram offer stronger upside; for maximum value per rupee, Mucherla near Pharma City is the deepest-discount entry.',
+  },
+  {
+    q: 'What budget do I need for a good investment plot?',
+    a: 'Genuine approved plots start around ₹20–30 lakh all-in for 133–150 sq yd in the Mucherla and Future City belts, and go up to ₹1 crore+ for premium near-ORR inventory. Bank loans cover up to 70–75% on approved layouts.',
+  },
+  {
+    q: 'Plots or apartments — which is the better investment near Hyderabad?',
+    a: 'Land carries no depreciation, no maintenance drag and historically stronger long-run appreciation in growth corridors; apartments offer rental yield and easier financing. For pure capital growth in an emerging corridor, plots have been the stronger asset — provided titles are clean and the layout is approved.',
+  },
+  {
+    q: 'How do you verify the plots you recommend?',
+    a: 'Four filters before anything is listed: approval verified on the official HMDA/DTCP portal, 30-year link-document review, cross-check against acquisition/notification lists, and a physical site inspection by our team.',
+  },
+];
+
+const title = 'Best Investment Plots Near Hyderabad (2026) | Verified & Ranked';
+const description =
+  'The best investment plots near Hyderabad, ranked by growth trigger and budget: Future City, Pharma City, Raviryal, Adibatla & more. Verified ventures, honest prices, free site visits.';
+---
+
+<Layout title={title} description={description} jsonLd={[faqSchema(faqs)]} waContext="the best investment plots near Hyderabad">
+  <div class="mx-auto max-w-6xl px-4 pt-6 pb-12">
+    <Breadcrumbs crumbs={[{ label: 'Home', href: '/' }, { label: 'Best Investment Plots Near Hyderabad' }]} />
+    <h1 class="font-display text-3xl sm:text-4xl font-bold mb-3">Best Investment Plots Near Hyderabad</h1>
+    <div class="prose-plot mb-8">
+      <p>
+        "Best" depends on your horizon and budget — so instead of one answer, here is the whole southern corridor ranked
+        honestly. Every market below sits on the same growth spine: ORR → Future City → Pharma City → proposed RRR.
+      </p>
+      <table>
+        <thead>
+          <tr><th>Market</th><th>Guide price (/sq yd)</th><th>Best for</th></tr>
+        </thead>
+        <tbody>
+          {locations.map((l) => (
+            <tr>
+              <td><a href={`/locations/${l.id}/`}>{l.data.title}</a></td>
+              <td>{fmt(l.data.priceMin)}–{fmt(l.data.priceMax)}</td>
+              <td>{l.data.tagline}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p>
+        Our working rule: match the market to your <strong>holding period</strong>. Building or reselling within 3–5 years →
+        stay within one ORR exit. Holding 5–10 years → buy the notified growth belts while they still price like suburbs.
+      </p>
+    </div>
+
+    <h2 class="text-2xl font-bold mb-5">Investor-Favourite Ventures This Month</h2>
+    <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 mb-12">
+      {properties.slice(0, 6).map((p) => (
+        <PropertyCard property={p} locationTitle={locationById.get(p.data.location) ?? p.data.location} />
+      ))}
+    </div>
+
+    <div class="max-w-4xl mb-12">
+      <FAQ faqs={faqs} heading="Investment FAQs" />
+    </div>
+
+    <div class="grid gap-8 lg:grid-cols-2 items-start mb-8">
+      <LeadForm heading="Get a personalised investment shortlist" sub="Budget + horizon in, ranked shortlist out — free, within 30 minutes." context="Best investment plots near Hyderabad" id="lead-form" />
+      <CTABanner heading="Compare the corridor in one morning" sub="Free guided site visit across 3–5 investor-grade ventures, pickup & drop included." context="investment plots near Hyderabad" />
+    </div>
+  </div>
+</Layout>

@@ -1,0 +1,24 @@
+---
+/**
+ * PROGRAMMATIC SEO — VILLAS & HOUSES HUB
+ *   /villas/buy-luxury-villas-in-tukkuguda/
+ *   /villas/best-independent-houses-in-adibatla/ …
+ */
+import { getCollection } from 'astro:content';
+import PseoPage from '../../components/PseoPage.astro';
+import { PROPERTY_TYPES } from '../../data/propertyTypes';
+import { buildCombos, type Combo, type LocationData } from '../../lib/pseo';
+
+export async function getStaticPaths() {
+  const locationEntries = await getCollection('locations');
+  const locations: LocationData[] = locationEntries.map((l) => ({ slug: l.id, ...l.data }));
+  const combos = buildCombos(PROPERTY_TYPES, locations);
+  return combos
+    .filter((c) => c.type.kind === 'villa' || c.type.kind === 'house')
+    .map((combo) => ({ params: { slug: combo.slug }, props: { combo, combos } }));
+}
+
+interface Props { combo: Combo; combos: Combo[] }
+const { combo, combos } = Astro.props;
+---
+<PseoPage combo={combo} combos={combos} />

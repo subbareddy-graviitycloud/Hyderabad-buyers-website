@@ -1,0 +1,16 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout title="Page Not Found" description="This page doesn't exist — but the plots do. Head back to explore locations and ventures." noindex={true}>
+  <div class="mx-auto max-w-2xl px-4 py-24 text-center">
+    <p class="font-display text-6xl font-bold text-banyan mb-4">404</p>
+    <h1 class="text-2xl font-bold mb-3">This page has wandered off the layout plan.</h1>
+    <p class="text-ink-soft mb-8">The link may be old or mistyped. These will get you back on track:</p>
+    <div class="flex flex-wrap justify-center gap-3">
+      <a href="/" class="rounded-lg bg-banyan text-white font-bold px-6 py-3 text-sm">Home</a>
+      <a href="/locations/" class="rounded-lg border-2 border-banyan text-banyan font-bold px-6 py-3 text-sm">Locations</a>
+      <a href="/properties/" class="rounded-lg border-2 border-banyan text-banyan font-bold px-6 py-3 text-sm">Properties</a>
+    </div>
+  </div>
+</Layout>

@@ -1,0 +1,193 @@
+---
+import { getCollection, getEntry, render } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import LeadForm from '../../components/LeadForm.astro';
+import PropertyCard from '../../components/PropertyCard.astro';
+import CTABanner from '../../components/CTABanner.astro';
+import { getType } from '../../data/propertyTypes';
+import { listingSchema, faqSchema } from '../../lib/schema';
+import { waLink } from '../../data/site';
+
+export async function getStaticPaths() {
+  const properties = await getCollection('properties');
+  return properties.map((property) => ({ params: { slug: property.id }, props: { property } }));
+}
+
+const { property } = Astro.props;
+const d = property.data;
+const { Content } = await render(property);
+
+const location = await getEntry('locations', d.location);
+const locationTitle = location?.data.title ?? d.location;
+const type = getType(d.type);
+const fmt = (n: number) => '₹' + n.toLocaleString('en-IN');
+
+const allProperties = await getCollection('properties');
+const related = allProperties
+  .filter((p) => p.id !== property.id && (p.data.location === d.location || p.data.type === d.type))
+  .slice(0, 3);
+const locationEntries = await getCollection('locations');
+const locationById = new Map(locationEntries.map((l) => [l.id, l.data.title]));
+
+const isLand = d.category === 'plot' || d.category === 'land';
+const lakh = (n: number) =>
+  n >= 10000000 ? `₹${(n / 10000000).toFixed(n % 10000000 === 0 ? 0 : 1)} Cr` : `₹${Math.round(n / 100000)} lakh`;
+const minPlot = d.plotSizesSqYd.length ? Math.min(...d.plotSizesSqYd) : 167;
+const rate = d.pricePerSqYd ?? 0;
+const entry = isLand ? rate * minPlot : d.priceTotalMin ?? 0;
+const priceHeadline = isLand ? `${fmt(rate)}/sq yd` : `${lakh(d.priceTotalMin ?? 0)}${d.priceTotalMax ? '–' + lakh(d.priceTotalMax) : ''}`;
+const bhk = d.bedrooms.length ? d.bedrooms.join(' & ') + ' BHK' : '';
+
+const faqs = isLand
+  ? [
+      {
+        q: `What is the price of a plot in ${d.title}?`,
+        a: `The current rate is ${fmt(rate)} per sq. yd. A ${minPlot} sq. yd. plot works out to about ${fmt(rate * minPlot)} plus ~7.5% registration charges. WhatsApp us for the plot-wise price sheet.`,
+      },
+      {
+        q: `Is ${d.title} approved and loan-eligible?`,
+        a: `The venture is ${d.approval}-approved${d.gated ? ' and gated' : ''}. Approved layouts are eligible for bank plot loans of typically 70–75% of agreement value; we assist with the loan file free of charge.`,
+      },
+      {
+        q: 'Can I visit the site before booking?',
+        a: `Absolutely — and you should. Site visits are free with pickup and drop, and we walk the layout with the approved plan in hand so you can verify plot positions yourself.`,
+      },
+    ]
+  : [
+      {
+        q: `What is the price of ${bhk || 'a unit'} in ${d.title}?`,
+        a: `Units are currently priced ${lakh(d.priceTotalMin ?? 0)}–${lakh(d.priceTotalMax ?? d.priceTotalMin ?? 0)} depending on size, floor and facing, plus ~7.5% stamp duty and registration${d.readyToMove ? ' (no GST — the project has its Occupancy Certificate)' : ' and applicable GST'}. WhatsApp us for the unit-wise cost sheet.`,
+      },
+      {
+        q: `Is ${d.title} RERA registered and loan-eligible?`,
+        a: `Yes — the project is ${d.approval} registered${d.gated ? ' and gated' : ''}. All major banks fund 80–90% of the agreement value at home-loan rates; we assist with the loan file free of charge.`,
+      },
+      {
+        q: 'Can I inspect the project before booking?',
+        a: `Absolutely — and you should. Visits are free with pickup and drop; ${d.readyToMove ? 'you will walk the actual completed unit' : 'we tour the site, sample flat and construction stage'} with floor plans and the cost sheet in hand.`,
+      },
+    ];
+
+const title = `${d.title} | ${priceHeadline} | ${d.approval} ${isLand ? 'Approved' : 'Registered'}`;
+const description = isLand
+  ? `${d.title}: ${d.approval}-approved ${type?.name.toLowerCase() ?? 'plots'} in ${locationTitle}. Plot sizes ${d.plotSizesSqYd.join(', ')} sq yd at ${fmt(rate)}/sq yd. ${d.features[0]}. Book a free site visit.`
+  : `${d.title}: ${d.approval}-registered ${bhk} ${type?.name.toLowerCase() ?? 'homes'} in ${locationTitle} at ${priceHeadline}. ${d.features[0]}. Book a free site visit.`;
+
+const jsonLd = [
+  listingSchema({
+    name: d.title,
+    description,
+    url: new URL(Astro.url.pathname, Astro.site).href,
+    price: isLand ? rate : d.priceTotalMin ?? 0,
+    unitText: isLand ? 'per square yard' : 'per unit (starting)',
+    category: isLand ? 'Residential land / plot' : d.category === 'flat' ? 'Residential apartment' : 'Residential villa / house',
+    locality: `${locationTitle}, Hyderabad`,
+    image: d.image,
+  }),
+  faqSchema(faqs),
+];
+---
+
+<Layout title={title} description={description} ogImage={d.image} jsonLd={jsonLd} waContext={d.title}>
+  <div class="mx-auto max-w-6xl px-4 pt-6">
+    <Breadcrumbs
+      crumbs={[
+        { label: 'Home', href: '/' },
+        { label: 'Properties', href: '/properties/' },
+        { label: d.title },
+      ]}
+    />
+  </div>
+
+  <section class="mx-auto max-w-6xl px-4 pb-12">
+    <div class="grid gap-8 lg:grid-cols-[1fr_380px] items-start">
+      <div>
+        <!-- Gallery -->
+        <div class="rounded-2xl overflow-hidden border border-line shadow-card mb-6">
+          <img src={d.image ?? `/images/type-${d.type}.svg`} alt={`${d.title} layout`} width="800" height="450" class="w-full aspect-video object-cover" />
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 mb-3">
+          <span class={`text-xs font-bold px-2.5 py-1 rounded-full ${d.status.includes('Few') ? 'bg-marigold text-ink' : 'bg-banyan text-white'}`}>{d.status}</span>
+          <span class="text-xs font-semibold bg-banyan-tint text-banyan px-2.5 py-1 rounded-full">{d.approval} {isLand ? 'approved' : 'registered'}</span>
+          {d.gated && <span class="text-xs font-semibold bg-banyan-tint text-banyan px-2.5 py-1 rounded-full">Gated community</span>}
+        </div>
+
+        <h1 class="font-display text-3xl sm:text-4xl font-bold mb-2">{d.title}</h1>
+        <p class="text-ink-soft mb-6">
+          {type?.name} · <a href={`/locations/${d.location}/`} class="text-banyan underline underline-offset-2">{locationTitle}</a>, Hyderabad
+        </p>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-8">
+          <div class="bg-paper border border-line rounded-xl p-4">
+            <p class="text-[11px] text-ink-soft mb-1">Price</p>
+            <p class="font-display font-bold text-sm pt-1">{priceHeadline}</p>
+          </div>
+          <div class="bg-paper border border-line rounded-xl p-4">
+            <p class="text-[11px] text-ink-soft mb-1">{isLand ? 'Plot sizes' : 'Configuration'}</p>
+            <p class="font-display font-bold text-sm pt-1">
+              {isLand
+                ? `${d.plotSizesSqYd.join(' / ')} sq yd`
+                : `${bhk}${d.areaSqFt.length ? ' · ' + d.areaSqFt.join('–') + ' sq ft' : ''}`}
+            </p>
+          </div>
+          <div class="bg-paper border border-line rounded-xl p-4">
+            <p class="text-[11px] text-ink-soft mb-1">Facing</p>
+            <p class="font-display font-bold text-sm pt-1">{d.facing.length ? d.facing.join(', ') : 'Multiple'}</p>
+          </div>
+          <div class="bg-paper border border-line rounded-xl p-4">
+            <p class="text-[11px] text-ink-soft mb-1">{isLand ? 'Entry ticket' : 'Starting at'}</p>
+            <p class="font-display font-bold text-sm pt-1">~{isLand ? fmt(entry) : lakh(entry)}</p>
+          </div>
+        </div>
+
+        <div class="prose-plot mb-8">
+          <Content />
+          <h2>Highlights</h2>
+          <ul>{d.features.map((f) => <li>{f}</li>)}</ul>
+        </div>
+
+        <div class="flex flex-wrap gap-3 mb-10">
+          <a href="#lead-form" class="rounded-lg bg-marigold hover:bg-marigold-deep text-ink font-bold px-6 py-3 text-sm transition-colors">Book Free Site Visit</a>
+          <a href={waLink(`Hi! Please send the brochure and price sheet for ${d.title}.`)} target="_blank" rel="noopener"
+            class="rounded-lg bg-whatsapp hover:brightness-110 text-white font-bold px-6 py-3 text-sm transition-all">Download Brochure</a>
+        </div>
+
+        <div class="divide-y divide-line border border-line rounded-2xl bg-paper shadow-card overflow-hidden mb-4">
+          {faqs.map((f) => (
+            <details class="group">
+              <summary class="cursor-pointer list-none flex items-start justify-between gap-4 px-5 py-4 font-medium hover:bg-banyan-tint/50">
+                <span>{f.q}</span><span class="text-banyan group-open:rotate-45 transition-transform shrink-0" aria-hidden="true">＋</span>
+              </summary>
+              <p class="px-5 pb-5 text-sm leading-relaxed text-ink-soft">{f.a}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+
+      <div class="lg:sticky lg:top-24">
+        <LeadForm
+          heading={`Get ${d.title} Price Sheet`}
+          sub={isLand ? 'Plot-wise availability, layout plan and payment schedule — sent within 30 minutes.' : 'Unit-wise availability, floor plans and cost sheet — sent within 30 minutes.'}
+          context={d.title}
+          defaultLocation={d.location}
+          id="lead-form"
+        />
+      </div>
+    </div>
+  </section>
+
+  {related.length > 0 && (
+    <section class="mx-auto max-w-6xl px-4 pb-12">
+      <h2 class="text-2xl font-bold mb-5">Similar Ventures</h2>
+      <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        {related.map((p) => <PropertyCard property={p} locationTitle={locationById.get(p.data.location) ?? p.data.location} />)}
+      </div>
+    </section>
+  )}
+
+  <section class="mx-auto max-w-6xl px-4 pb-8">
+    <CTABanner context={d.title} />
+  </section>
+</Layout>

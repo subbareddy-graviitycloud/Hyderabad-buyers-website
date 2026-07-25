@@ -1,0 +1,109 @@
+@import "tailwindcss";
+
+/*
+  Design tokens — "Deccan Ledger" system.
+  Deep banyan green (trust, land), marigold (prosperity, action),
+  warm paper canvas. Display face: Bricolage Grotesque. Body: Inter.
+*/
+@theme {
+  --color-canvas: #faf9f4;
+  --color-paper: #ffffff;
+  --color-ink: #17261d;
+  --color-ink-soft: #45544b;
+  --color-banyan: #175e43;
+  --color-banyan-deep: #0d3d2b;
+  --color-banyan-tint: #e7f0ea;
+  --color-marigold: #eda413;
+  --color-marigold-deep: #c37f04;
+  --color-line: #e5e2d6;
+  --color-whatsapp: #22a55b;
+
+  --font-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, -apple-system, sans-serif;
+
+  --shadow-card: 0 1px 2px rgb(23 38 29 / 0.05), 0 6px 20px -8px rgb(23 38 29 / 0.12);
+  --shadow-float: 0 4px 24px -4px rgb(13 61 43 / 0.35);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+body {
+  font-family: var(--font-body);
+  background-color: var(--color-canvas);
+  color: var(--color-ink);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3 {
+  font-family: var(--font-display);
+  letter-spacing: -0.01em;
+}
+
+/* Visible keyboard focus */
+:focus-visible {
+  outline: 3px solid var(--color-marigold);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Long-form markdown content */
+.prose-plot {
+  max-width: 68ch;
+}
+.prose-plot h2 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin-top: 2.25rem;
+  margin-bottom: 0.75rem;
+}
+.prose-plot h3 {
+  font-size: 1.2rem;
+  font-weight: 600;
+  margin-top: 1.75rem;
+  margin-bottom: 0.5rem;
+}
+.prose-plot p {
+  margin-bottom: 1rem;
+  line-height: 1.75;
+  color: var(--color-ink-soft);
+}
+.prose-plot ul, .prose-plot ol {
+  margin: 0 0 1rem 1.25rem;
+  line-height: 1.7;
+  color: var(--color-ink-soft);
+}
+.prose-plot ul { list-style: disc; }
+.prose-plot ol { list-style: decimal; }
+.prose-plot li { margin-bottom: 0.35rem; }
+.prose-plot a {
+  color: var(--color-banyan);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.prose-plot strong { color: var(--color-ink); }
+.prose-plot table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1.25rem 0;
+  font-size: 0.925rem;
+}
+.prose-plot th, .prose-plot td {
+  border: 1px solid var(--color-line);
+  padding: 0.6rem 0.8rem;
+  text-align: left;
+}
+.prose-plot th { background: var(--color-banyan-tint); font-weight: 600; color: var(--color-ink); }

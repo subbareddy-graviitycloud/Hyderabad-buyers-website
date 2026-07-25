@@ -1,0 +1,79 @@
+---
+/** Category hub: Plots & Land in Hyderabad — links every plot pSEO page. */
+import { getCollection } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import PropertyCard from '../../components/PropertyCard.astro';
+import LeadForm from '../../components/LeadForm.astro';
+import FAQ from '../../components/FAQ.astro';
+import CTABanner from '../../components/CTABanner.astro';
+import { PROPERTY_TYPES, hubFor } from '../../data/propertyTypes';
+import { faqSchema } from '../../lib/schema';
+
+const types = PROPERTY_TYPES.filter((t) => t.kind === 'plot' || t.kind === 'land');
+const locations = (await getCollection('locations')).sort((a, b) => a.data.order - b.data.order);
+const locationById = new Map(locations.map((l) => [l.id, l.data.title]));
+const inventory = (await getCollection('properties')).filter(
+  (p) => p.data.category === 'plot' || p.data.category === 'land'
+);
+
+const faqs = [
+  { q: 'HMDA, DTCP or open plots — which should I buy?', a: 'If a bank loan and easy resale matter, buy HMDA or DTCP approved. Open (unapproved) land can be cheaper but usually cannot be bank-funded and needs deeper title diligence. Most first-time buyers should stay with approved layouts; we list both and label them clearly.' },
+  { q: 'What is the minimum budget for a plot near Hyderabad?', a: 'On the Srisailam Highway belt, approved plots start around ₹12,000 per sq. yd. — roughly ₹18 lakh for a 150 sq. yd. plot, plus about 7.5% registration. Near-ORR belts like Raviryal and Adibatla run ₹30,000–60,000 per sq. yd.' },
+  { q: 'Do you charge buyers anything?', a: 'No. Our service is free for buyers — verification, site visits, negotiation and loan assistance included. We are paid by sellers/developers at the same price you would get going direct.' },
+];
+const title = 'Plots for Sale in Hyderabad | HMDA, DTCP & Open Plots in the Southern Corridor';
+const description = 'Buy verified HMDA, DTCP & open plots in Raviryal, Adibatla, Future City, Pharma City, Srisailam Highway & more. Prices from ₹12,000/sq yd. Free site visits.';
+---
+
+<Layout title={title} description={description} jsonLd={[faqSchema(faqs)]} waContext="plots in Hyderabad">
+  <div class="mx-auto max-w-6xl px-4 pt-6">
+    <Breadcrumbs crumbs={[{ label: 'Home', href: '/' }, { label: 'Plots' }]} />
+  </div>
+  <section class="mx-auto max-w-6xl px-4 pb-10">
+    <h1 class="font-display text-3xl sm:text-4xl font-bold mb-3">Plots &amp; Land in Hyderabad's Southern Corridor</h1>
+    <p class="text-lg text-ink-soft max-w-3xl mb-8">
+      HMDA and DTCP approved plots, farm lands and commercial parcels across nine verified micro-markets —
+      from ₹12,000/sq yd entry pricing on the Srisailam Highway to flagship gated ventures near the ORR.
+    </p>
+
+    <h2 class="text-2xl font-bold mb-4">Browse by Plot Type &amp; Location</h2>
+    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 mb-12">
+      {types.map((t) => (
+        <div class="bg-paper border border-line rounded-2xl p-5 shadow-card">
+          <h3 class="font-bold mb-1">{t.name}</h3>
+          <p class="text-sm text-ink-soft leading-relaxed mb-3">{t.blurb}</p>
+          <ul class="flex flex-wrap gap-1.5">
+            {locations.slice(0, 5).map((l) => (
+              <li>
+                <a href={`${hubFor(t.kind)}/buy-${t.slug}-in-${l.id}/`}
+                  class="text-xs font-medium bg-banyan-tint text-banyan rounded-full px-2.5 py-1 hover:bg-banyan hover:text-white transition-colors">
+                  {l.data.title}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+
+    {inventory.length > 0 && (
+      <>
+        <h2 class="text-2xl font-bold mb-5">Live Plot &amp; Land Inventory</h2>
+        <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 mb-12">
+          {inventory.map((p) => (
+            <PropertyCard property={p} locationTitle={locationById.get(p.data.location) ?? p.data.location} />
+          ))}
+        </div>
+      </>
+    )}
+
+    <div class="grid gap-8 lg:grid-cols-2 items-start">
+      <FAQ faqs={faqs} heading="Plot Buyer FAQs" />
+      <LeadForm heading="Find My Plot" sub="Tell us your budget and goal — we'll shortlist matching ventures within 30 minutes." context="Plots hub enquiry" />
+    </div>
+  </section>
+  <section class="mx-auto max-w-6xl px-4 pb-8">
+    <CTABanner heading="See 3–5 verified plot ventures in one free trip" sub="Guided site visit with pickup & drop, approved plans in hand." context="plots in Hyderabad" />
+  </section>
+</Layout>

@@ -1,0 +1,33 @@
+---
+import { getCollection } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import CTABanner from '../../components/CTABanner.astro';
+
+const posts = (await getCollection('blog')).sort((a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime());
+const title = 'Plot Buyer Guides & Hyderabad Land Market Insights';
+const description =
+  'Buyer-first guides on plots near Hyderabad: HMDA vs DTCP, safe buying checklists, Future City vs Pharma City, best investment areas and more.';
+const df = new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+---
+
+<Layout title={title} description={description} waContext="plot buying guidance">
+  <div class="mx-auto max-w-6xl px-4 pt-6">
+    <Breadcrumbs crumbs={[{ label: 'Home', href: '/' }, { label: 'Buyer Guides' }]} />
+    <h1 class="font-display text-3xl sm:text-4xl font-bold mb-2">Buyer Guides</h1>
+    <p class="text-ink-soft max-w-2xl mb-8">
+      No hype, no jargon — practical guides written for people about to put real money into land near Hyderabad.
+    </p>
+    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 mb-14">
+      {posts.map((p) => (
+        <a href={`/blog/${p.id}/`} class="group bg-paper border border-line rounded-2xl p-5 shadow-card hover:border-banyan transition-colors flex flex-col">
+          <p class="text-xs text-ink-soft mb-2">{df.format(p.data.pubDate)}</p>
+          <h2 class="font-bold leading-snug mb-2 group-hover:text-banyan">{p.data.title}</h2>
+          <p class="text-sm text-ink-soft leading-relaxed">{p.data.description}</p>
+          <span class="mt-auto pt-3 text-xs font-semibold text-banyan group-hover:underline">Read guide →</span>
+        </a>
+      ))}
+    </div>
+    <div class="mb-8"><CTABanner heading="Prefer answers over articles?" sub="Ask us anything about buying plots — on WhatsApp, free, usually answered within minutes." /></div>
+  </div>
+</Layout>

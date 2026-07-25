@@ -1,0 +1,60 @@
+---
+import { SITE, waLink } from '../data/site';
+
+interface Props {
+  /** e.g. "HMDA Plots in Raviryal" — makes the WhatsApp message page-specific */
+  context?: string;
+}
+const { context = 'your plots' } = Astro.props;
+const wa = waLink(`Hi! I\u2019m interested in ${context}. Please share the price list and available plots.`);
+---
+
+<!-- Desktop / tablet floating buttons -->
+<div class="hidden sm:flex fixed bottom-6 right-6 z-50 flex-col gap-3">
+  <a
+    href={wa}
+    target="_blank"
+    rel="noopener"
+    aria-label="Chat on WhatsApp"
+    class="w-14 h-14 rounded-full bg-whatsapp text-white grid place-items-center shadow-float hover:scale-105 transition-transform"
+  >
+    <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M12 2a10 10 0 0 0-8.7 14.9L2 22l5.3-1.3A10 10 0 1 0 12 2Zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3.1.8.8-3-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.6-6.1c-.3-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.5-1.1 0-.1 0-.3 0-.4l-.8-1.9c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.7.3-.9.9-1.1 2.2-.2 3.7a10 10 0 0 0 4.2 3.9c1.6.7 2.2.7 3 .6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2 0-.1-.2-.2-.5-.3Z" />
+    </svg>
+  </a>
+  <a
+    href={`tel:${SITE.phone}`}
+    aria-label={`Call ${SITE.phoneDisplay}`}
+    class="w-14 h-14 rounded-full bg-banyan text-white grid place-items-center shadow-float hover:scale-105 transition-transform"
+  >
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M6.6 10.8a15.6 15.6 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.2.2 2.4.6 3.6.1.3 0 .7-.2 1l-2.3 2.2Z" />
+    </svg>
+  </a>
+</div>
+
+<!-- Sticky mobile CTA bar -->
+<div class="sm:hidden fixed bottom-0 inset-x-0 z-50 grid grid-cols-2 border-t border-line bg-paper" style="padding-bottom: env(safe-area-inset-bottom);">
+  <a
+    href={`tel:${SITE.phone}`}
+    class="flex items-center justify-center gap-2 py-3.5 font-semibold text-banyan bg-banyan-tint"
+  >
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M6.6 10.8a15.6 15.6 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.2.2 2.4.6 3.6.1.3 0 .7-.2 1l-2.3 2.2Z" />
+    </svg>
+    Call Now
+  </a>
+  <a
+    href={wa}
+    target="_blank"
+    rel="noopener"
+    class="flex items-center justify-center gap-2 py-3.5 font-semibold text-white bg-whatsapp"
+  >
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M12 2a10 10 0 0 0-8.7 14.9L2 22l5.3-1.3A10 10 0 1 0 12 2Z" />
+    </svg>
+    WhatsApp
+  </a>
+</div>
+<!-- Spacer so page content isn't hidden behind the mobile bar -->
+<div class="sm:hidden h-14" aria-hidden="true"></div>

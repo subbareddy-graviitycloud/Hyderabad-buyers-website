@@ -1,0 +1,31 @@
+---
+import { getCollection } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import LocationCard from '../../components/LocationCard.astro';
+import LeadForm from '../../components/LeadForm.astro';
+import CTABanner from '../../components/CTABanner.astro';
+
+const locations = (await getCollection('locations')).sort((a, b) => a.data.order - b.data.order);
+const title = 'Plot Locations Near Hyderabad | Future City, Pharma City & More';
+const description =
+  'Explore plot markets in south Hyderabad: Future City, Pharma City, Raviryal, Mucherla, Kongara Kalan, Maheshwaram and Adibatla — with live price bands and area guides.';
+---
+
+<Layout title={title} description={description} waContext="plot locations near Hyderabad">
+  <div class="mx-auto max-w-6xl px-4 pt-6">
+    <Breadcrumbs crumbs={[{ label: 'Home', href: '/' }, { label: 'Locations' }]} />
+    <h1 class="font-display text-3xl sm:text-4xl font-bold mb-2">Plot Locations Near Hyderabad</h1>
+    <p class="text-ink-soft max-w-2xl mb-8">
+      Seven micro-markets along the southern growth corridor, ordered from the ORR outward. Every guide includes prices,
+      connectivity, employers, schools, hospitals and verified ventures.
+    </p>
+    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 mb-14">
+      {locations.map((l) => <LocationCard location={l} />)}
+    </div>
+    <div class="max-w-3xl mb-14">
+      <LeadForm heading="Not sure which location fits you?" sub="Tell us your budget and timeline — we'll recommend 2–3 areas with reasons, free." context="Location guidance enquiry" />
+    </div>
+    <div class="mb-8"><CTABanner /></div>
+  </div>
+</Layout>

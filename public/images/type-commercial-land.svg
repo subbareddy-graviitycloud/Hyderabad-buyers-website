@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" role="img" aria-label="COMMERCIAL LAND">
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#0f3d3e"/><stop offset="1" stop-color="#155e63"/></linearGradient></defs>
+<rect width="800" height="450" fill="url(#g)"/>
+<rect x="120" y="300" width="110" height="120" fill="#ffffff" fill-opacity="0.18" rx="6"/><rect x="260" y="250" width="140" height="170" fill="#EDA413" fill-opacity="0.9" rx="6"/><rect x="430" y="280" width="120" height="140" fill="#ffffff" fill-opacity="0.18" rx="6"/><rect x="580" y="320" width="110" height="100" fill="#ffffff" fill-opacity="0.18" rx="6"/><line x1="60" y1="430" x2="740" y2="430" stroke="#ffffff" stroke-opacity="0.4" stroke-width="4"/>
+<text x="60" y="80" font-family="Georgia, serif" font-size="34" font-weight="bold" fill="#ffffff" fill-opacity="0.95">COMMERCIAL LAND</text>
+<text x="60" y="108" font-family="Arial, sans-serif" font-size="15" fill="#ffffff" fill-opacity="0.6">Hyderabad southern corridor · verified inventory</text>
+</svg>

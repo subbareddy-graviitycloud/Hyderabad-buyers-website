@@ -1,0 +1,81 @@
+---
+/** Category hub: Villas & independent houses in Hyderabad's southern corridor. */
+import { getCollection } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import PropertyCard from '../../components/PropertyCard.astro';
+import LeadForm from '../../components/LeadForm.astro';
+import FAQ from '../../components/FAQ.astro';
+import CTABanner from '../../components/CTABanner.astro';
+import { PROPERTY_TYPES, hubFor } from '../../data/propertyTypes';
+import { faqSchema } from '../../lib/schema';
+
+const types = PROPERTY_TYPES.filter((t) => t.kind === 'villa' || t.kind === 'house');
+const locations = (await getCollection('locations')).sort((a, b) => a.data.order - b.data.order);
+const villaLocations = locations.filter((l) => ['tukkuguda', 'maheshwaram', 'adibatla', 'raviryal', 'future-city'].includes(l.id));
+const locationById = new Map(locations.map((l) => [l.id, l.data.title]));
+const inventory = (await getCollection('properties')).filter(
+  (p) => p.data.category === 'villa' || p.data.category === 'house'
+);
+
+const faqs = [
+  { q: 'Why are villa buyers moving to the southern corridor?', a: 'Space at sane prices, near the airport. A 300 sq. yd. luxury villa here costs what a large apartment costs in west Hyderabad, with the airport 15–25 minutes away — which is why NRIs and senior professionals dominate phase-1 buyer lists in this belt.' },
+  { q: 'Do I own the land under a gated community villa?', a: 'Yes — the villa plot (typically 130–400 sq. yd.) is registered in your name along with the built-up structure. That registered land share is what makes villas appreciate differently from apartments.' },
+  { q: 'What loans apply to villas?', a: 'Standard home loans: banks fund 80–90% of the agreement value for RERA-registered villa projects at home-loan rates. For plot-plus-construction in approved layouts, composite loans cover both land and build. We assist with either file at no cost.' },
+];
+const title = 'Villas in Hyderabad | Gated Community & Luxury Villas near the Airport';
+const description = 'RERA-verified gated community villas, luxury villas & independent houses in Tukkuguda, Maheshwaram & Adibatla from ₹1.3 crore. Free guided site visits.';
+---
+
+<Layout title={title} description={description} jsonLd={[faqSchema(faqs)]} waContext="villas in Hyderabad">
+  <div class="mx-auto max-w-6xl px-4 pt-6">
+    <Breadcrumbs crumbs={[{ label: 'Home', href: '/' }, { label: 'Villas' }]} />
+  </div>
+  <section class="mx-auto max-w-6xl px-4 pb-10">
+    <h1 class="font-display text-3xl sm:text-4xl font-bold mb-3">Villas &amp; Independent Houses in South Hyderabad</h1>
+    <p class="text-lg text-ink-soft max-w-3xl mb-8">
+      Gated community villas, flagship luxury projects and independent houses — private land in your name,
+      the airport minutes away, at prices west Hyderabad stopped offering years ago.
+    </p>
+
+    <h2 class="text-2xl font-bold mb-4">Browse Villas by Type &amp; Location</h2>
+    <div class="grid gap-4 sm:grid-cols-2 mb-12">
+      {types.map((t) => (
+        <div class="bg-paper border border-line rounded-2xl p-5 shadow-card">
+          <h3 class="font-bold mb-1">{t.name}</h3>
+          <p class="text-xs font-semibold text-banyan mb-1.5">{t.priceBand}</p>
+          <p class="text-sm text-ink-soft leading-relaxed mb-3">{t.blurb}</p>
+          <ul class="flex flex-wrap gap-1.5">
+            {villaLocations.map((l) => (
+              <li>
+                <a href={`${hubFor(t.kind)}/buy-${t.slug}-in-${l.id}/`}
+                  class="text-xs font-medium bg-banyan-tint text-banyan rounded-full px-2.5 py-1 hover:bg-banyan hover:text-white transition-colors">
+                  {l.data.title}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+
+    {inventory.length > 0 && (
+      <>
+        <h2 class="text-2xl font-bold mb-5">Live Villa Projects</h2>
+        <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 mb-12">
+          {inventory.map((p) => (
+            <PropertyCard property={p} locationTitle={locationById.get(p.data.location) ?? p.data.location} />
+          ))}
+        </div>
+      </>
+    )}
+
+    <div class="grid gap-8 lg:grid-cols-2 items-start">
+      <FAQ faqs={faqs} heading="Villa Buyer FAQs" />
+      <LeadForm heading="Find My Villa" sub="Budget, size and preferred belt — we'll shortlist verified villa projects within 30 minutes." context="Villas hub enquiry" />
+    </div>
+  </section>
+  <section class="mx-auto max-w-6xl px-4 pb-8">
+    <CTABanner heading="Walk through 2–3 villa communities in one visit" sub="Free guided tour with floor plans, cost sheets and land-share details." context="villas in Hyderabad" />
+  </section>
+</Layout>

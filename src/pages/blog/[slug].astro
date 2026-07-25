@@ -1,0 +1,42 @@
+---
+import { getCollection, render } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import LeadForm from '../../components/LeadForm.astro';
+import CTABanner from '../../components/CTABanner.astro';
+import { articleSchema } from '../../lib/schema';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('blog');
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+}
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+const d = post.data;
+const df = new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
+
+const url = new URL(Astro.url.pathname, Astro.site).href;
+const jsonLd = [
+  articleSchema({ title: d.title, description: d.description, url, datePublished: d.pubDate, author: d.author, image: d.cover }),
+];
+---
+
+<Layout title={`${d.title} | Buyer Guide`} description={d.description} ogType="article" jsonLd={jsonLd} waContext="plot buying guidance">
+  <article class="mx-auto max-w-6xl px-4 pt-6 pb-12">
+    <Breadcrumbs crumbs={[{ label: 'Home', href: '/' }, { label: 'Buyer Guides', href: '/blog/' }, { label: d.title }]} />
+    <div class="grid gap-10 lg:grid-cols-[1fr_360px] items-start">
+      <div>
+        <p class="text-xs text-ink-soft mb-2">{df.format(d.pubDate)} · {d.author}</p>
+        <h1 class="font-display text-3xl sm:text-4xl font-bold mb-6 max-w-2xl">{d.title}</h1>
+        <div class="prose-plot">
+          <Content />
+        </div>
+      </div>
+      <aside class="lg:sticky lg:top-24">
+        <LeadForm heading="Talk to a plot expert" sub="Free consultation — get a shortlist matched to your budget within 30 minutes." context={`Blog: ${d.title}`} />
+      </aside>
+    </div>
+  </article>
+  <div class="mx-auto max-w-6xl px-4 pb-8"><CTABanner /></div>
+</Layout>

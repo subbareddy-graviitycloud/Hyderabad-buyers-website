@@ -1,0 +1,158 @@
+---
+/**
+ * Shared body for all programmatic SEO pages (/plots, /flats, /villas hubs).
+ * Route files pass in the resolved combo + full combo list.
+ */
+import { getCollection } from 'astro:content';
+import Layout from '../layouts/Layout.astro';
+import Breadcrumbs from './Breadcrumbs.astro';
+import LeadForm from './LeadForm.astro';
+import PropertyCard from './PropertyCard.astro';
+import FAQ from './FAQ.astro';
+import CTABanner from './CTABanner.astro';
+import {
+  titleFor, descriptionFor, h1For, introFor, faqsFor, relatedLinks,
+  type Combo,
+} from '../lib/pseo';
+import { faqSchema, webPageSchema } from '../lib/schema';
+
+interface Props { combo: Combo; combos: Combo[] }
+const { combo, combos } = Astro.props;
+
+const isLand = combo.type.kind === 'plot' || combo.type.kind === 'land';
+const hubLabel = combo.type.kind === 'flat' ? 'Flats' : combo.type.kind === 'villa' || combo.type.kind === 'house' ? 'Villas' : 'Plots';
+
+const h1 = h1For(combo);
+const title = titleFor(combo);
+const description = descriptionFor(combo);
+const paragraphs = introFor(combo);
+const faqs = faqsFor(combo);
+const links = relatedLinks(combo, combos);
+
+const allProperties = await getCollection('properties');
+// Best-match inventory: same location + type; fall back to same kind in location,
+// then same type anywhere.
+let matching = allProperties.filter(
+  (p) => p.data.location === combo.location.slug && p.data.type === combo.type.slug
+);
+if (matching.length === 0) {
+  const kinds = isLand ? ['plot', 'land'] : combo.type.kind === 'flat' ? ['flat'] : ['villa', 'house'];
+  matching = allProperties.filter(
+    (p) => p.data.location === combo.location.slug && kinds.includes(p.data.category)
+  );
+  if (matching.length === 0) {
+    matching = allProperties.filter((p) => kinds.includes(p.data.category)).slice(0, 4);
+  }
+}
+
+const locationEntries = await getCollection('locations');
+const locationById = new Map(locationEntries.map((l) => [l.id, l.data.title]));
+
+const jsonLd = [
+  faqSchema(faqs),
+  webPageSchema({ name: h1, description, url: new URL(Astro.url.pathname, Astro.site).href }),
+];
+
+const fmt = (n: number) => '₹' + n.toLocaleString('en-IN');
+const priceChip = isLand
+  ? `${fmt(combo.location.priceMin)}–${fmt(combo.location.priceMax)}/sq yd`
+  : combo.type.priceBand ?? 'Project pricing';
+const mapSrc = `https://www.google.com/maps?q=${encodeURIComponent(combo.location.title + ', Hyderabad, Telangana')}&output=embed`;
+---
+
+<Layout title={title} description={description} jsonLd={jsonLd} waContext={h1}>
+  <div class="mx-auto max-w-6xl px-4 pt-6">
+    <Breadcrumbs
+      crumbs={[
+        { label: 'Home', href: '/' },
+        { label: combo.location.title, href: `/locations/${combo.location.slug}/` },
+        { label: h1 },
+      ]}
+    />
+  </div>
+
+  <section class="mx-auto max-w-6xl px-4 pb-10">
+    <div class="grid gap-8 lg:grid-cols-[1fr_380px] items-start">
+      <div>
+        <h1 class="font-display text-3xl sm:text-4xl font-bold mb-4">{h1}</h1>
+        <div class="flex flex-wrap gap-2 mb-6">
+          <span class="text-xs font-semibold bg-banyan-tint text-banyan px-3 py-1.5 rounded-full">{priceChip}</span>
+          <span class="text-xs font-semibold bg-banyan-tint text-banyan px-3 py-1.5 rounded-full">ORR: {combo.location.distanceOrrKm} km</span>
+          <span class="text-xs font-semibold bg-banyan-tint text-banyan px-3 py-1.5 rounded-full">Airport: {combo.location.distanceAirportKm} km</span>
+        </div>
+
+        <div class="prose-plot">
+          {paragraphs.map((p) => <p>{p}</p>)}
+
+          <h2>Quick Facts: {combo.type.name} in {combo.location.title}</h2>
+          <table>
+            <tbody>
+              <tr><th>Guide price</th><td>{priceChip}</td></tr>
+              <tr><th>Distance from ORR</th><td>{combo.location.distanceOrrKm} km</td></tr>
+              <tr><th>Distance from airport (RGIA)</th><td>{combo.location.distanceAirportKm} km</td></tr>
+              <tr><th>Key growth driver</th><td>{combo.location.growthDrivers[0]}</td></tr>
+              <tr><th>Major employers nearby</th><td>{combo.location.employers.join('; ')}</td></tr>
+              <tr><th>Metro / transit</th><td>{combo.location.metro}</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        {matching.length > 0 && (
+          <div class="mt-8">
+            <h2 class="text-2xl font-bold mb-4">Matching {isLand ? 'Ventures' : 'Projects'}</h2>
+            <div class="grid gap-5 sm:grid-cols-2">
+              {matching.slice(0, 4).map((p) => (
+                <PropertyCard property={p} locationTitle={locationById.get(p.data.location) ?? p.data.location} />
+              ))}
+            </div>
+          </div>
+        )}
+
+        <div class="mt-10">
+          <FAQ faqs={faqs} heading={`${h1} — FAQs`} />
+        </div>
+
+        <div class="mt-10">
+          <h2 class="text-2xl font-bold mb-4">{combo.location.title} on the Map</h2>
+          <div class="rounded-2xl overflow-hidden border border-line shadow-card">
+            <iframe
+              src={mapSrc}
+              title={`Map of ${combo.location.title}`}
+              width="100%" height="320" style="border:0"
+              loading="lazy" referrerpolicy="no-referrer-when-downgrade"
+              allowfullscreen></iframe>
+          </div>
+        </div>
+
+        <nav class="mt-10" aria-label="Related pages">
+          <h2 class="text-xl font-bold mb-3">Related Searches</h2>
+          <ul class="grid gap-2 sm:grid-cols-2">
+            {links.map((l) => (
+              <li>
+                <a href={l.href} class="text-sm text-banyan underline underline-offset-2 hover:text-banyan-deep">{l.label}</a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </div>
+
+      <div class="lg:sticky lg:top-24">
+        <LeadForm
+          heading={`Enquire: ${combo.type.name} in ${combo.location.title}`}
+          sub={`Get the live price list, ${isLand ? 'plot availability and layout plan' : 'unit availability and floor plans'} — free, within 30 minutes.`}
+          context={h1}
+          defaultLocation={combo.location.slug}
+          id="lead-form"
+        />
+      </div>
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-6xl px-4 pb-8">
+    <CTABanner
+      heading={`See ${combo.type.name.toLowerCase()} in ${combo.location.title} this weekend`}
+      sub={`Free guided site visit with pickup & drop. ${isLand ? 'Approved plans and price sheets' : 'Floor plans and cost sheets'} in hand.`}
+      context={h1}
+    />
+  </section>
+</Layout>

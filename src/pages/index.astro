@@ -1,0 +1,292 @@
+---
+import { getCollection } from 'astro:content';
+import Layout from '../layouts/Layout.astro';
+import LeadForm from '../components/LeadForm.astro';
+import PropertyCard from '../components/PropertyCard.astro';
+import LocationCard from '../components/LocationCard.astro';
+import Testimonials from '../components/Testimonials.astro';
+import FAQ from '../components/FAQ.astro';
+import CTABanner from '../components/CTABanner.astro';
+import InvestmentCalculator from '../components/InvestmentCalculator.astro';
+import { SITE, waLink } from '../data/site';
+import { PROPERTY_TYPES, hubFor } from '../data/propertyTypes';
+import { HOME_FAQS } from '../data/homeFaqs';
+import { faqSchema } from '../lib/schema';
+
+const locations = (await getCollection('locations')).sort((a, b) => a.data.order - b.data.order);
+const locationById = new Map(locations.map((l) => [l.id, l.data.title]));
+
+const properties = await getCollection('properties');
+const featured = properties.filter((p) => p.data.featured).slice(0, 6);
+const deals = properties.filter(
+  (p) => p.data.hotDeal || p.data.limitedOffer || p.data.priceReduced || p.data.unitsLeft
+).slice(0, 4);
+const arrivals = properties.filter((p) => p.data.newArrival).slice(0, 4);
+const latest = properties.slice(0, 8);
+
+const blog = (await getCollection('blog')).sort(
+  (a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime()
+);
+
+const title = 'Buy Plots, Flats & Villas in Hyderabad | Future City & Airport Corridor';
+const description =
+  'Verified HMDA & gated community plots in Future City, Pharma City, Raviryal, Adibatla, Maheshwaram & more. Prices from ₹15,000/sq yd. Clear titles, bank loans, free site visits. Call or WhatsApp now.';
+
+// Signature element: the corridor strip — real distances along the growth spine.
+const corridor = [
+  { name: 'ORR', note: 'Exit 13–14' },
+  { name: 'Tukkuguda', note: 'at Exit 14' },
+  { name: 'Raviryal', note: '1 km' },
+  { name: 'Adibatla', note: '3 km' },
+  { name: 'Future City', note: '5 km' },
+  { name: 'Maheshwaram', note: '8 km' },
+  { name: 'Pharma City', note: '12 km' },
+  { name: 'RRR', note: 'proposed' },
+];
+---
+
+<Layout title={title} description={description} jsonLd={[faqSchema(HOME_FAQS)]} waContext="plots near Hyderabad">
+  <!-- HERO -->
+  <section class="bg-banyan-deep text-white relative overflow-hidden">
+    <div
+      class="absolute inset-0 opacity-[0.07]"
+      aria-hidden="true"
+      style="background-image: repeating-linear-gradient(90deg, #fff 0 1px, transparent 1px 72px), repeating-linear-gradient(0deg, #fff 0 1px, transparent 1px 72px);"
+    >
+    </div>
+    <div class="relative mx-auto max-w-6xl px-4 pt-14 pb-10 sm:pt-20 sm:pb-14">
+      <p class="text-marigold font-semibold text-sm tracking-wide uppercase mb-3">
+        Plots · Flats · Villas — South Hyderabad's growth corridor · Verified inventory only
+      </p>
+      <h1 class="font-display text-3xl sm:text-5xl font-bold leading-tight max-w-3xl mb-4">
+        The best plots, flats and villas near Hyderabad are south of the ORR. We'll show you exactly where.
+      </h1>
+      <p class="text-white/75 text-lg max-w-2xl mb-8">
+        HMDA/DTCP plots, RERA flats and gated villas across the airport–Future City–Pharma City belt —
+        every project title-verified, every price honest, every site visit free.
+      </p>
+      <div class="flex flex-wrap gap-3 mb-12">
+        <a href="#lead-form" class="rounded-lg bg-marigold hover:bg-marigold-deep text-ink font-bold px-6 py-3.5 transition-colors">
+          Book Free Site Visit
+        </a>
+        <a
+          href={waLink('Hi! Please send me the current plot price list for the Future City corridor.')}
+          target="_blank" rel="noopener"
+          class="rounded-lg bg-whatsapp hover:brightness-110 text-white font-bold px-6 py-3.5 transition-all"
+        >
+          WhatsApp: Get Price List
+        </a>
+        <a href={`tel:${SITE.phone}`} class="rounded-lg border border-white/30 hover:bg-white/10 text-white font-bold px-6 py-3.5 transition-colors">
+          Call {SITE.phoneDisplay}
+        </a>
+      </div>
+
+      <!-- Signature: the corridor strip -->
+      <div class="rounded-2xl bg-white/5 border border-white/15 px-4 py-5 overflow-x-auto">
+        <p class="text-xs text-white/60 mb-3 font-medium">The growth spine — distances from ORR Exit 14:</p>
+        <ol class="flex items-center min-w-max">
+          {corridor.map((stop, i) => (
+            <li class="flex items-center">
+              {i > 0 && <span class="w-8 sm:w-12 h-px bg-marigold/60 mx-1" aria-hidden="true"></span>}
+              <div class="text-center px-1">
+                <span class={`block w-2.5 h-2.5 rounded-full mx-auto mb-1.5 ${i === 0 || i === corridor.length - 1 ? 'bg-white/50' : 'bg-marigold'}`} aria-hidden="true"></span>
+                <span class="block text-xs font-bold whitespace-nowrap">{stop.name}</span>
+                <span class="block text-[10px] text-white/55">{stop.note}</span>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- SEARCH BY LOCATION -->
+  <section class="mx-auto max-w-6xl px-4 py-14">
+    <div class="flex items-end justify-between gap-4 mb-6">
+      <div>
+        <h2 class="text-2xl sm:text-3xl font-bold">Search by Location</h2>
+        <p class="text-ink-soft mt-1">Nine micro-markets, one corridor — pick by budget and stage.</p>
+      </div>
+      <a href="/locations/" class="hidden sm:block text-sm font-semibold text-banyan hover:underline whitespace-nowrap">All locations →</a>
+    </div>
+    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {locations.map((l) => <LocationCard location={l} />)}
+    </div>
+  </section>
+
+  <!-- PROPERTY CATEGORIES -->
+  <section class="bg-banyan-tint/60 border-y border-line">
+    <div class="mx-auto max-w-6xl px-4 py-14">
+      <h2 class="text-2xl sm:text-3xl font-bold mb-1">Browse by Property Type</h2>
+      <p class="text-ink-soft mb-7">Plots for investors, flats for value hunters, villas for space — every card links to location-wise pages with live prices.</p>
+      <div class="grid gap-6 lg:grid-cols-3 mb-8">
+        <a href="/plots/" class="group bg-banyan-deep text-white rounded-2xl p-6 shadow-card hover:-translate-y-0.5 transition-transform">
+          <p class="text-marigold text-xs font-bold uppercase tracking-wide mb-1.5">Investor favourite</p>
+          <h3 class="font-display font-bold text-xl mb-2">Plots &amp; Land</h3>
+          <p class="text-sm text-white/75 leading-relaxed mb-3">HMDA, DTCP &amp; open plots plus farm and commercial land — from ₹12,000/sq yd on the Srisailam Highway.</p>
+          <span class="text-sm font-semibold text-marigold group-hover:underline">Explore all plots →</span>
+        </a>
+        <a href="/flats/" class="group bg-banyan-deep text-white rounded-2xl p-6 shadow-card hover:-translate-y-0.5 transition-transform">
+          <p class="text-marigold text-xs font-bold uppercase tracking-wide mb-1.5">Most searched</p>
+          <h3 class="font-display font-bold text-xl mb-2">Flats &amp; Apartments</h3>
+          <p class="text-sm text-white/75 leading-relaxed mb-3">RERA 2 &amp; 3 BHKs from ₹45 lakh in the airport–Adibatla belt — ready-to-move and new launches.</p>
+          <span class="text-sm font-semibold text-marigold group-hover:underline">Explore all flats →</span>
+        </a>
+        <a href="/villas/" class="group bg-banyan-deep text-white rounded-2xl p-6 shadow-card hover:-translate-y-0.5 transition-transform">
+          <p class="text-marigold text-xs font-bold uppercase tracking-wide mb-1.5">Luxury collection</p>
+          <h3 class="font-display font-bold text-xl mb-2">Villas &amp; Houses</h3>
+          <p class="text-sm text-white/75 leading-relaxed mb-3">Gated community and luxury villas from ₹1.3 crore — land registered in your name, airport minutes away.</p>
+          <span class="text-sm font-semibold text-marigold group-hover:underline">Explore all villas →</span>
+        </a>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        {PROPERTY_TYPES.map((t) => (
+          <a href={`${hubFor(t.kind)}/buy-${t.slug}-in-${t.kind === 'flat' ? 'adibatla' : t.kind === 'villa' || t.kind === 'house' ? 'tukkuguda' : 'future-city'}/`}
+            class="text-sm font-medium bg-paper border border-line rounded-full px-4 py-2 hover:border-banyan hover:text-banyan transition-colors">
+            {t.name}
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURED PROPERTIES -->
+  <section class="mx-auto max-w-6xl px-4 py-14">
+    <div class="flex items-end justify-between gap-4 mb-6">
+      <div>
+        <h2 class="text-2xl sm:text-3xl font-bold">Featured Ventures</h2>
+        <p class="text-ink-soft mt-1">Title-verified projects with plots available this month.</p>
+      </div>
+      <a href="/properties/" class="hidden sm:block text-sm font-semibold text-banyan hover:underline whitespace-nowrap">All properties →</a>
+    </div>
+    <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      {featured.map((p) => (
+        <PropertyCard property={p} locationTitle={locationById.get(p.data.location) ?? p.data.location} />
+      ))}
+    </div>
+  </section>
+
+  <!-- HOT DEALS & OFFERS -->
+  {deals.length > 0 && (
+    <section class="mx-auto max-w-6xl px-4 pb-14">
+      <div class="flex items-end justify-between gap-4 mb-6">
+        <div>
+          <h2 class="text-2xl sm:text-3xl font-bold">Today's Best Offers</h2>
+          <p class="text-ink-soft mt-1">Limited offers, price reductions and last-units inventory — verified, not manufactured urgency.</p>
+        </div>
+        <a href="/search/" class="hidden sm:block text-sm font-semibold text-banyan hover:underline whitespace-nowrap">All deals →</a>
+      </div>
+      <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        {deals.map((p) => (
+          <PropertyCard property={p} locationTitle={locationById.get(p.data.location) ?? p.data.location} />
+        ))}
+      </div>
+    </section>
+  )}
+
+  <!-- NEW ARRIVALS -->
+  {arrivals.length > 0 && (
+    <section class="mx-auto max-w-6xl px-4 pb-14">
+      <div class="flex items-end justify-between gap-4 mb-6">
+        <div>
+          <h2 class="text-2xl sm:text-3xl font-bold">New Arrivals</h2>
+          <p class="text-ink-soft mt-1">Just-listed ventures and fresh RERA launches across the corridor.</p>
+        </div>
+        <a href="/properties/" class="hidden sm:block text-sm font-semibold text-banyan hover:underline whitespace-nowrap">All properties →</a>
+      </div>
+      <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        {arrivals.map((p) => (
+          <PropertyCard property={p} locationTitle={locationById.get(p.data.location) ?? p.data.location} />
+        ))}
+      </div>
+    </section>
+  )}
+
+  <!-- WHY INVEST -->
+  <section class="bg-banyan-deep text-white">
+    <div class="mx-auto max-w-6xl px-4 py-14">
+      <h2 class="text-2xl sm:text-3xl font-bold mb-8">Why Invest South of the ORR — and Why Through Us</h2>
+      <div class="grid gap-8 md:grid-cols-2">
+        <ul class="space-y-5">
+          <li>
+            <p class="font-bold text-marigold mb-1">Policy tailwind</p>
+            <p class="text-white/75 text-sm leading-relaxed">A notified Future City development authority, the Pharma City employment zone and proposed RRR all converge in this corridor — the strongest overlap of growth triggers anywhere around Hyderabad.</p>
+          </li>
+          <li>
+            <p class="font-bold text-marigold mb-1">Entry pricing, real infrastructure</p>
+            <p class="text-white/75 text-sm leading-relaxed">Approved plots from ₹15,000/sq yd in early belts up to ₹60,000/sq yd in mature Adibatla — you choose the risk-return point on one spine.</p>
+          </li>
+          <li>
+            <p class="font-bold text-marigold mb-1">Jobs already on the ground</p>
+            <p class="text-white/75 text-sm leading-relaxed">TCS Adibatla, the aerospace SEZ and the E-city electronics cluster are operational today — land demand here is backed by paycheques, not just announcements.</p>
+          </li>
+        </ul>
+        <ul class="space-y-5">
+          <li>
+            <p class="font-bold text-marigold mb-1">Every title verified</p>
+            <p class="text-white/75 text-sm leading-relaxed">LP numbers checked on official portals, 30-year link documents reviewed, acquisition lists cross-checked — before a venture ever appears on this site.</p>
+          </li>
+          <li>
+            <p class="font-bold text-marigold mb-1">Zero buyer fees</p>
+            <p class="text-white/75 text-sm leading-relaxed">Our service is free for buyers. Same or better price than going direct, plus our verification layer and loan assistance.</p>
+          </li>
+          <li>
+            <p class="font-bold text-marigold mb-1">Free guided site visits</p>
+            <p class="text-white/75 text-sm leading-relaxed">One trip, 3–5 shortlisted ventures, approved plans in hand. Pickup and drop included. No pressure to book.</p>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- CALCULATOR -->
+  <section class="mx-auto max-w-6xl px-4 py-14">
+    <InvestmentCalculator />
+  </section>
+
+  <!-- LATEST PROJECTS -->
+  <section class="mx-auto max-w-6xl px-4 pb-14">
+    <h2 class="text-2xl sm:text-3xl font-bold mb-6">Latest Projects</h2>
+    <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+      {latest.slice(0, 4).map((p) => (
+        <PropertyCard property={p} locationTitle={locationById.get(p.data.location) ?? p.data.location} />
+      ))}
+    </div>
+  </section>
+
+  <!-- TESTIMONIALS -->
+  <section class="mx-auto max-w-6xl px-4 pb-14">
+    <Testimonials />
+  </section>
+
+  <!-- GUIDES -->
+  <section class="mx-auto max-w-6xl px-4 pb-14">
+    <div class="flex items-end justify-between gap-4 mb-6">
+      <h2 class="text-2xl sm:text-3xl font-bold">Buyer Guides</h2>
+      <a href="/blog/" class="text-sm font-semibold text-banyan hover:underline whitespace-nowrap">All guides →</a>
+    </div>
+    <div class="grid gap-4 sm:grid-cols-3">
+      {blog.slice(0, 3).map((b) => (
+        <a href={`/blog/${b.id}/`} class="group bg-paper border border-line rounded-2xl p-5 shadow-card hover:border-banyan transition-colors">
+          <h3 class="font-bold leading-snug mb-2 group-hover:text-banyan">{b.data.title}</h3>
+          <p class="text-sm text-ink-soft leading-relaxed line-clamp-3">{b.data.description}</p>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="mx-auto max-w-6xl px-4 pb-14">
+    <FAQ faqs={HOME_FAQS} />
+  </section>
+
+  <!-- LEAD FORM -->
+  <section class="mx-auto max-w-3xl px-4 pb-14">
+    <LeadForm context="Homepage enquiry" />
+  </section>
+
+  <!-- FINAL CTA -->
+  <section class="mx-auto max-w-6xl px-4 pb-6">
+    <CTABanner />
+  </section>
+</Layout>

@@ -1,0 +1,24 @@
+---
+/**
+ * PROGRAMMATIC SEO — PLOTS & LAND HUB
+ *   /plots/buy-hmda-plots-in-raviryal/
+ *   /plots/affordable-dtcp-plots-in-srisailam-highway/ …
+ */
+import { getCollection } from 'astro:content';
+import PseoPage from '../../components/PseoPage.astro';
+import { PROPERTY_TYPES } from '../../data/propertyTypes';
+import { buildCombos, type Combo, type LocationData } from '../../lib/pseo';
+
+export async function getStaticPaths() {
+  const locationEntries = await getCollection('locations');
+  const locations: LocationData[] = locationEntries.map((l) => ({ slug: l.id, ...l.data }));
+  const combos = buildCombos(PROPERTY_TYPES, locations);
+  return combos
+    .filter((c) => c.type.kind === 'plot' || c.type.kind === 'land')
+    .map((combo) => ({ params: { slug: combo.slug }, props: { combo, combos } }));
+}
+
+interface Props { combo: Combo; combos: Combo[] }
+const { combo, combos } = Astro.props;
+---
+<PseoPage combo={combo} combos={combos} />

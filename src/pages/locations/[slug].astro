@@ -1,0 +1,166 @@
+---
+import { getCollection, render } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import LeadForm from '../../components/LeadForm.astro';
+import PropertyCard from '../../components/PropertyCard.astro';
+import FAQ from '../../components/FAQ.astro';
+import CTABanner from '../../components/CTABanner.astro';
+import { PROPERTY_TYPES, hubFor } from '../../data/propertyTypes';
+import { faqSchema, webPageSchema } from '../../lib/schema';
+
+export async function getStaticPaths() {
+  const locations = await getCollection('locations');
+  return locations.map((location) => ({ params: { slug: location.id }, props: { location } }));
+}
+
+const { location } = Astro.props;
+const d = location.data;
+const { Content } = await render(location);
+
+const allProperties = await getCollection('properties');
+const properties = allProperties.filter((p) => p.data.location === location.id);
+const fmt = (n: number) => '₹' + n.toLocaleString('en-IN');
+
+const faqs = [
+  {
+    q: `What is the plot price in ${d.title} right now?`,
+    a: `Approved plots in ${d.title} currently trade between ${fmt(d.priceMin)} and ${fmt(d.priceMax)} per sq. yd. depending on the venture, plot position and road width. WhatsApp us for the live price list.`,
+  },
+  ...d.faqs,
+  {
+    q: `Can I book a site visit to ${d.title} this weekend?`,
+    a: `Yes — weekend slots are our busiest, so book 1–2 days ahead. The visit is free, covers 3–5 shortlisted ventures in ${d.title} and nearby, and includes pickup and drop.`,
+  },
+];
+
+const title = `Plots in ${d.title}, Hyderabad | Prices from ${fmt(d.priceMin)}/sq yd`;
+const description = `${d.title} plot guide: prices ${fmt(d.priceMin)}–${fmt(d.priceMax)}/sq yd, ${d.growthDrivers[0]}. Connectivity, schools, hospitals, verified ventures & free site visits.`;
+
+const jsonLd = [
+  faqSchema(faqs),
+  webPageSchema({ name: title, description, url: new URL(Astro.url.pathname, Astro.site).href }),
+];
+
+const mapSrc = `https://www.google.com/maps?q=${encodeURIComponent(d.mapQuery)}&output=embed`;
+---
+
+<Layout title={title} description={description} jsonLd={jsonLd} waContext={`plots in ${d.title}`}>
+  <div class="mx-auto max-w-6xl px-4 pt-6">
+    <Breadcrumbs crumbs={[{ label: 'Home', href: '/' }, { label: 'Locations', href: '/locations/' }, { label: d.title }]} />
+  </div>
+
+  <!-- Intro / hero -->
+  <section class="mx-auto max-w-6xl px-4 pb-10">
+    <div class="grid gap-8 lg:grid-cols-[1fr_380px] items-start">
+      <div>
+        <h1 class="font-display text-3xl sm:text-4xl font-bold mb-3">Plots in {d.title}, Hyderabad</h1>
+        <p class="text-lg text-ink-soft mb-5">{d.tagline}</p>
+        <div class="flex flex-wrap gap-2 mb-6">
+          <span class="text-xs font-semibold bg-banyan-tint text-banyan px-3 py-1.5 rounded-full">{fmt(d.priceMin)}–{fmt(d.priceMax)}/sq yd</span>
+          <span class="text-xs font-semibold bg-banyan-tint text-banyan px-3 py-1.5 rounded-full">ORR: {d.distanceOrrKm} km</span>
+          <span class="text-xs font-semibold bg-banyan-tint text-banyan px-3 py-1.5 rounded-full">Airport: {d.distanceAirportKm} km</span>
+        </div>
+
+        <div class="prose-plot">
+          <Content />
+
+          <h2>Why Buy in {d.title}</h2>
+          <ul>
+            {d.growthDrivers.map((g) => <li>{g}</li>)}
+          </ul>
+
+          <h2>Road Connectivity</h2>
+          <ul>
+            {d.connectivity.map((c) => <li>{c}</li>)}
+          </ul>
+
+          <h2>Nearby Companies & Employers</h2>
+          <ul>
+            {d.employers.map((e) => <li>{e}</li>)}
+          </ul>
+
+          <h2>Schools Nearby</h2>
+          <ul>
+            {d.schools.map((s) => <li>{s}</li>)}
+          </ul>
+
+          <h2>Hospitals Nearby</h2>
+          <ul>
+            {d.hospitals.map((h) => <li>{h}</li>)}
+          </ul>
+
+          <h2>Metro & Public Transport</h2>
+          <p>{d.metro}.</p>
+
+          <h2>Investment Benefits & Price Information</h2>
+          <p>
+            Current guide prices in {d.title} range from <strong>{fmt(d.priceMin)}</strong> to <strong>{fmt(d.priceMax)}</strong> per sq. yd.
+            A standard 167 sq. yd. plot therefore starts around <strong>{fmt(d.priceMin * 167)}</strong> plus ~7.5% registration.
+            Bank loans of up to 70–75% are available for approved layouts. For the live price list of specific ventures,
+            message us on WhatsApp — prices in this corridor are revised frequently.
+          </p>
+        </div>
+
+        <!-- Property types in this location -->
+        <div class="mt-8">
+          <h2 class="text-2xl font-bold mb-4">Browse Properties in {d.title} by Type</h2>
+          <div class="flex flex-wrap gap-2">
+            {PROPERTY_TYPES.map((t) => (
+              <a href={`${hubFor(t.kind)}/buy-${t.slug}-in-${location.id}/`}
+                class="text-sm font-medium bg-paper border border-line rounded-full px-4 py-2 hover:border-banyan hover:text-banyan transition-colors">
+                {t.name} in {d.title}
+              </a>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <div class="lg:sticky lg:top-24 grid gap-5">
+        <LeadForm
+          heading={`Get ${d.title} Price List`}
+          sub="Live prices, available plots and layout plans — sent to you within 30 minutes."
+          context={`Plots in ${d.title}`}
+          defaultLocation={location.id}
+          id="lead-form"
+        />
+      </div>
+    </div>
+  </section>
+
+  <!-- Related properties -->
+  {properties.length > 0 && (
+    <section class="mx-auto max-w-6xl px-4 pb-12">
+      <h2 class="text-2xl font-bold mb-5">Active Ventures in {d.title}</h2>
+      <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        {properties.map((p) => <PropertyCard property={p} locationTitle={d.title} />)}
+      </div>
+    </section>
+  )}
+
+  <!-- FAQ -->
+  <section class="mx-auto max-w-4xl px-4 pb-12">
+    <FAQ faqs={faqs} heading={`${d.title} — Buyer FAQs`} />
+  </section>
+
+  <!-- Map -->
+  <section class="mx-auto max-w-6xl px-4 pb-12">
+    <h2 class="text-2xl font-bold mb-4">{d.title} on the Map</h2>
+    <div class="rounded-2xl overflow-hidden border border-line shadow-card">
+      <iframe
+        src={mapSrc}
+        title={`Map of ${d.title}, Hyderabad`}
+        width="100%" height="380" style="border:0"
+        loading="lazy" referrerpolicy="no-referrer-when-downgrade"
+        allowfullscreen></iframe>
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-6xl px-4 pb-8">
+    <CTABanner
+      heading={`Ready to see ${d.title} in person?`}
+      sub="Book a free guided site visit — 3–5 verified ventures in one trip, with approved plans in hand."
+      context={`plots in ${d.title}`}
+    />
+  </section>
+</Layout>

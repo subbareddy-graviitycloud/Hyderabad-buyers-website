@@ -1,0 +1,76 @@
+---
+import { SITE, waLink } from '../data/site';
+
+const links = [
+  { href: '/plots/', label: 'Plots' },
+  { href: '/flats/', label: 'Flats' },
+  { href: '/villas/', label: 'Villas' },
+  { href: '/locations/', label: 'Locations' },
+  { href: '/search/', label: 'Search' },
+  { href: '/blog/', label: 'Guides' },
+  { href: '/contact/', label: 'Contact' },
+];
+---
+
+<header class="sticky top-0 z-50 bg-canvas/95 backdrop-blur border-b border-line">
+  <div class="mx-auto max-w-6xl px-4 flex items-center justify-between gap-4 h-16">
+    <a href="/" class="flex items-center gap-2.5 shrink-0" aria-label={`${SITE.name} — home`}>
+      <img src="/favicon.svg" alt="" width="34" height="34" />
+      <span class="font-display font-bold text-lg leading-tight text-ink">
+        {SITE.name.split(' ')[0]}
+        <span class="text-banyan">Property Advisors</span>
+      </span>
+    </a>
+
+    <nav class="hidden md:flex items-center gap-6" aria-label="Main">
+      {links.map((l) => (
+        <a href={l.href} class="text-sm font-medium text-ink-soft hover:text-banyan transition-colors">
+          {l.label}
+        </a>
+      ))}
+    </nav>
+
+    <div class="hidden md:flex items-center gap-2">
+      <a
+        href={`tel:${SITE.phone}`}
+        class="text-sm font-semibold text-banyan px-3 py-2 rounded-lg hover:bg-banyan-tint transition-colors"
+      >
+        {SITE.phoneDisplay}
+      </a>
+      <a
+        href={waLink('Hi! I\u2019m looking to buy a plot near Hyderabad. Please share details.')}
+        class="text-sm font-semibold bg-marigold hover:bg-marigold-deep text-ink px-4 py-2 rounded-lg shadow-card transition-colors"
+      >
+        Book Site Visit
+      </a>
+    </div>
+
+    <!-- Mobile menu -->
+    <details class="md:hidden relative">
+      <summary
+        class="list-none cursor-pointer p-2 rounded-lg border border-line bg-paper"
+        aria-label="Open menu"
+      >
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M3 6h18M3 12h18M3 18h18" stroke-linecap="round" />
+        </svg>
+      </summary>
+      <nav
+        class="absolute right-0 top-12 w-64 bg-paper border border-line rounded-xl shadow-card p-2 flex flex-col"
+        aria-label="Mobile"
+      >
+        {links.map((l) => (
+          <a href={l.href} class="px-3 py-2.5 rounded-lg text-sm font-medium text-ink hover:bg-banyan-tint">
+            {l.label}
+          </a>
+        ))}
+        <a
+          href={`tel:${SITE.phone}`}
+          class="mt-1 px-3 py-2.5 rounded-lg text-sm font-semibold text-banyan bg-banyan-tint text-center"
+        >
+          Call {SITE.phoneDisplay}
+        </a>
+      </nav>
+    </details>
+  </div>
+</header>

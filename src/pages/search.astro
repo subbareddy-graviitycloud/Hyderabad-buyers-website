@@ -1,0 +1,166 @@
+---
+/**
+ * Smart Search — instant client-side filtering over the full inventory.
+ * All cards are rendered server-side (SEO-friendly); a small script
+ * shows/hides them based on the selected filters.
+ */
+import { getCollection } from 'astro:content';
+import Layout from '../layouts/Layout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import PropertyCard from '../components/PropertyCard.astro';
+import LeadForm from '../components/LeadForm.astro';
+import { PROPERTY_TYPES } from '../data/propertyTypes';
+
+const locations = (await getCollection('locations')).sort((a, b) => a.data.order - b.data.order);
+const locationById = new Map(locations.map((l) => [l.id, l.data.title]));
+const properties = await getCollection('properties');
+
+/** Approximate entry budget in ₹ for filtering */
+function entryBudget(p: (typeof properties)[number]): number {
+  const d = p.data;
+  if (d.priceTotalMin) return d.priceTotalMin;
+  if (d.pricePerSqYd) return d.pricePerSqYd * (d.plotSizesSqYd[0] ?? 167);
+  return 0;
+}
+
+const title = 'Search Properties | Plots, Flats & Villas in Hyderabad';
+const description = 'Filter verified plots, flats and villas in Hyderabad\u2019s southern corridor by location, budget, bedrooms and more. Live inventory with free site visits.';
+---
+
+<Layout title={title} description={description} waContext="property search">
+  <div class="mx-auto max-w-6xl px-4 pt-6">
+    <Breadcrumbs crumbs={[{ label: 'Home', href: '/' }, { label: 'Search' }]} />
+  </div>
+  <section class="mx-auto max-w-6xl px-4 pb-12">
+    <h1 class="font-display text-3xl sm:text-4xl font-bold mb-2">Search Verified Inventory</h1>
+    <p class="text-ink-soft mb-6">Every result is a title-verified venture or RERA project. Filters apply instantly.</p>
+
+    <form id="search-filters" class="bg-paper border border-line rounded-2xl shadow-card p-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-8">
+      <div>
+        <label for="f-category" class="block text-sm font-medium mb-1">Category</label>
+        <select id="f-category" class="w-full rounded-lg border border-line bg-canvas px-3 py-2.5 text-sm">
+          <option value="">All categories</option>
+          <option value="plot,land">Plots &amp; Land</option>
+          <option value="flat">Flats</option>
+          <option value="villa,house">Villas &amp; Houses</option>
+        </select>
+      </div>
+      <div>
+        <label for="f-location" class="block text-sm font-medium mb-1">Location</label>
+        <select id="f-location" class="w-full rounded-lg border border-line bg-canvas px-3 py-2.5 text-sm">
+          <option value="">All locations</option>
+          {locations.map((l) => <option value={l.id}>{l.data.title}</option>)}
+        </select>
+      </div>
+      <div>
+        <label for="f-budget" class="block text-sm font-medium mb-1">Budget</label>
+        <select id="f-budget" class="w-full rounded-lg border border-line bg-canvas px-3 py-2.5 text-sm">
+          <option value="">Any budget</option>
+          <option value="0-4000000">Under ₹40 lakh</option>
+          <option value="4000000-7000000">₹40–70 lakh</option>
+          <option value="7000000-12000000">₹70 lakh–1.2 Cr</option>
+          <option value="12000000-25000000">₹1.2–2.5 Cr</option>
+          <option value="25000000-999999999">Above ₹2.5 Cr</option>
+        </select>
+      </div>
+      <div>
+        <label for="f-bedrooms" class="block text-sm font-medium mb-1">Bedrooms</label>
+        <select id="f-bedrooms" class="w-full rounded-lg border border-line bg-canvas px-3 py-2.5 text-sm">
+          <option value="">Any</option>
+          <option value="2">2 BHK</option>
+          <option value="3">3 BHK</option>
+          <option value="4">4 BHK+</option>
+        </select>
+      </div>
+      <label class="flex items-center gap-2 text-sm font-medium">
+        <input id="f-gated" type="checkbox" class="rounded border-line" /> Gated community
+      </label>
+      <label class="flex items-center gap-2 text-sm font-medium">
+        <input id="f-ready" type="checkbox" class="rounded border-line" /> Ready to move
+      </label>
+      <label class="flex items-center gap-2 text-sm font-medium">
+        <input id="f-deals" type="checkbox" class="rounded border-line" /> Deals &amp; offers only
+      </label>
+      <button type="button" id="f-reset" class="rounded-lg border-2 border-banyan text-banyan hover:bg-banyan-tint font-bold py-2.5 text-sm transition-colors">
+        Reset filters
+      </button>
+    </form>
+
+    <p id="search-count" class="text-sm font-semibold text-ink-soft mb-4" aria-live="polite"></p>
+
+    <div id="search-grid" class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      {properties.map((p) => (
+        <div
+          class="search-item"
+          data-category={p.data.category}
+          data-location={p.data.location}
+          data-budget={entryBudget(p)}
+          data-bedrooms={p.data.bedrooms.join(',')}
+          data-gated={p.data.gated ? '1' : ''}
+          data-ready={p.data.readyToMove ? '1' : ''}
+          data-deal={p.data.hotDeal || p.data.limitedOffer || p.data.priceReduced || p.data.unitsLeft ? '1' : ''}
+        >
+          <PropertyCard property={p} locationTitle={locationById.get(p.data.location) ?? p.data.location} />
+        </div>
+      ))}
+    </div>
+
+    <div id="search-empty" class="hidden bg-paper border border-line rounded-2xl shadow-card p-8 text-center">
+      <p class="font-bold mb-1">No exact matches in live inventory</p>
+      <p class="text-sm text-ink-soft mb-4">We track more ventures than we publish. Tell us what you need and we'll send matching options within 30 minutes.</p>
+      <a href="#lead-form" class="inline-block rounded-lg bg-marigold hover:bg-marigold-deep text-ink font-bold px-6 py-3 text-sm transition-colors">Get Matching Options</a>
+    </div>
+
+    <div class="mt-12 max-w-3xl">
+      <LeadForm heading="Can't find it? We'll source it." sub="Off-market plots, pre-launch flats and resale villas — tell us the brief." context="Search page enquiry" id="lead-form" />
+    </div>
+  </section>
+</Layout>
+
+<script>
+  const $ = (id: string) => document.getElementById(id) as HTMLInputElement | HTMLSelectElement;
+  const items = Array.from(document.querySelectorAll<HTMLElement>('.search-item'));
+  const count = document.getElementById('search-count')!;
+  const empty = document.getElementById('search-empty')!;
+  const ids = ['f-category', 'f-location', 'f-budget', 'f-bedrooms', 'f-gated', 'f-ready', 'f-deals'];
+
+  function apply() {
+    const cat = ($('f-category') as HTMLSelectElement).value;
+    const loc = ($('f-location') as HTMLSelectElement).value;
+    const budget = ($('f-budget') as HTMLSelectElement).value;
+    const beds = ($('f-bedrooms') as HTMLSelectElement).value;
+    const gated = ($('f-gated') as HTMLInputElement).checked;
+    const ready = ($('f-ready') as HTMLInputElement).checked;
+    const deals = ($('f-deals') as HTMLInputElement).checked;
+    let shown = 0;
+
+    for (const el of items) {
+      let ok = true;
+      if (cat && !cat.split(',').includes(el.dataset.category || '')) ok = false;
+      if (ok && loc && el.dataset.location !== loc) ok = false;
+      if (ok && budget) {
+        const [min, max] = budget.split('-').map(Number);
+        const b = Number(el.dataset.budget || 0);
+        if (!(b >= min && b <= max)) ok = false;
+      }
+      if (ok && beds) {
+        const list = (el.dataset.bedrooms || '').split(',').filter(Boolean).map(Number);
+        if (beds === '4' ? !list.some((n) => n >= 4) : !list.includes(Number(beds))) ok = false;
+      }
+      if (ok && gated && el.dataset.gated !== '1') ok = false;
+      if (ok && ready && el.dataset.ready !== '1') ok = false;
+      if (ok && deals && el.dataset.deal !== '1') ok = false;
+      el.style.display = ok ? '' : 'none';
+      if (ok) shown++;
+    }
+    count.textContent = `${shown} of ${items.length} verified listings`;
+    empty.classList.toggle('hidden', shown > 0);
+  }
+
+  ids.forEach((id) => $(id)?.addEventListener('change', apply));
+  document.getElementById('f-reset')?.addEventListener('click', () => {
+    (document.getElementById('search-filters') as HTMLFormElement).reset();
+    apply();
+  });
+  apply();
+</script>

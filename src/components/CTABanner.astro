@@ -1,0 +1,33 @@
+---
+import { SITE, waLink } from '../data/site';
+interface Props {
+  heading?: string;
+  sub?: string;
+  context?: string;
+}
+const {
+  heading = 'Not sure where to start? Talk to a local expert.',
+  sub = 'Free consultation. We\u2019ll shortlist verified ventures for your budget — no pressure, no spam.',
+  context = 'plots near Hyderabad',
+} = Astro.props;
+---
+
+<section class="rounded-2xl bg-banyan-deep text-white p-7 sm:p-10 relative overflow-hidden">
+  <div class="absolute inset-0 opacity-10" aria-hidden="true"
+    style="background-image: repeating-linear-gradient(90deg, #fff 0 1px, transparent 1px 64px), repeating-linear-gradient(0deg, #fff 0 1px, transparent 1px 64px);">
+  </div>
+  <div class="relative">
+    <h2 class="text-2xl sm:text-3xl font-bold mb-2">{heading}</h2>
+    <p class="text-white/75 mb-6 max-w-xl">{sub}</p>
+    <div class="flex flex-wrap gap-3">
+      <a href={waLink(`Hi! I\u2019d like the price list for ${context}.`)} target="_blank" rel="noopener"
+        class="rounded-lg bg-marigold hover:bg-marigold-deep text-ink font-bold px-6 py-3 text-sm transition-colors">
+        WhatsApp Now
+      </a>
+      <a href={`tel:${SITE.phone}`}
+        class="rounded-lg bg-white/10 hover:bg-white/20 border border-white/25 text-white font-bold px-6 py-3 text-sm transition-colors">
+        Call {SITE.phoneDisplay}
+      </a>
+    </div>
+  </div>
+</section>

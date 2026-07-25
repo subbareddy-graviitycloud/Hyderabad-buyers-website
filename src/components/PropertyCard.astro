@@ -1,0 +1,87 @@
+---
+/**
+ * Universal inventory card — renders plots, flats, villas, houses and land.
+ * Badges follow the merchandising toggles in the property frontmatter.
+ */
+import type { CollectionEntry } from 'astro:content';
+import { getType } from '../data/propertyTypes';
+
+interface Props { property: CollectionEntry<'properties'>; locationTitle: string }
+const { property, locationTitle } = Astro.props;
+const d = property.data;
+const type = getType(d.type);
+const fmt = (n: number) => '₹' + n.toLocaleString('en-IN');
+
+/** ₹45 L / ₹1.2 Cr style compact figures for flats & villas */
+const lakh = (n: number) =>
+  n >= 10000000 ? `₹${(n / 10000000).toFixed(n % 10000000 === 0 ? 0 : 1)} Cr` : `₹${Math.round(n / 100000)} L`;
+
+const isLand = d.category === 'plot' || d.category === 'land';
+const priceMain = isLand
+  ? d.pricePerSqYd ? fmt(d.pricePerSqYd) : '—'
+  : d.priceTotalMin ? lakh(d.priceTotalMin) : '—';
+const priceUnit = isLand ? '/sq yd' : d.priceTotalMax ? `–${lakh(d.priceTotalMax)}` : '';
+
+// Urgency / trust badges — show at most two, in priority order.
+const badges: { label: string; cls: string }[] = [];
+if (d.unitsLeft) badges.push({ label: `Only ${d.unitsLeft} units left`, cls: 'bg-marigold text-ink' });
+if (d.limitedOffer) badges.push({ label: 'Limited Offer', cls: 'bg-marigold text-ink' });
+if (d.hotDeal) badges.push({ label: 'Hot Deal', cls: 'bg-marigold text-ink' });
+if (d.priceReduced) badges.push({ label: 'Price Reduced', cls: 'bg-banyan text-white' });
+if (d.newArrival) badges.push({ label: 'New Arrival', cls: 'bg-banyan text-white' });
+if (d.recommended) badges.push({ label: 'Recommended', cls: 'bg-banyan text-white' });
+const shownBadges = badges.slice(0, 2);
+const showStatus = d.status !== 'Available' || shownBadges.length === 0;
+
+const sizeLine = isLand
+  ? d.plotSizesSqYd.length ? `Plot sizes: ${d.plotSizesSqYd.join(', ')} sq yd` : 'Multiple plot sizes'
+  : `${d.bedrooms.length ? d.bedrooms.join(' & ') + ' BHK' : ''}${d.areaSqFt.length ? ` · ${d.areaSqFt.join('–')} sq ft` : ''}` || 'Multiple configurations';
+
+const fallbackImg = `/images/type-${d.type}.svg`;
+---
+
+<article class="bg-paper border border-line rounded-2xl shadow-card overflow-hidden flex flex-col">
+  <a href={`/properties/${property.id}/`} class="block relative">
+    <img
+      src={d.image ?? fallbackImg}
+      alt={d.title}
+      width="800" height="450" loading="lazy" decoding="async"
+      class="w-full aspect-video object-cover"
+    />
+    <span class="absolute top-3 left-3 flex flex-wrap gap-1.5">
+      {showStatus && (
+        <span class={`text-xs font-bold px-2.5 py-1 rounded-full ${d.status.includes('Few') ? 'bg-marigold text-ink' : 'bg-banyan text-white'}`}>
+          {d.status}
+        </span>
+      )}
+      {shownBadges.map((b) => (
+        <span class={`text-xs font-bold px-2.5 py-1 rounded-full ${b.cls}`}>{b.label}</span>
+      ))}
+    </span>
+  </a>
+  <div class="p-5 flex flex-col gap-3 flex-1">
+    <div>
+      <p class="text-xs font-semibold text-banyan uppercase tracking-wide mb-1">
+        {type?.name} · {locationTitle}
+      </p>
+      <h3 class="font-bold leading-snug">
+        <a href={`/properties/${property.id}/`} class="hover:text-banyan">{d.title}</a>
+      </h3>
+    </div>
+    <ul class="text-xs text-ink-soft space-y-1">
+      <li>✓ {d.approval} {isLand ? 'approved' : 'registered'}{d.gated ? ' · Gated community' : ''}{d.readyToMove ? ' · Ready to move' : ''}</li>
+      <li>✓ {sizeLine}</li>
+      <li>✓ {d.features[0]}</li>
+    </ul>
+    <div class="mt-auto flex items-end justify-between gap-3 pt-2 border-t border-line">
+      <div>
+        <p class="text-[11px] text-ink-soft">Starting at</p>
+        <p class="font-display font-bold text-lg text-ink">{priceMain}<span class="text-xs font-medium text-ink-soft">{priceUnit}</span></p>
+      </div>
+      <a href={`/properties/${property.id}/#lead-form`}
+        class="rounded-lg bg-banyan hover:bg-banyan-deep text-white text-xs font-bold px-4 py-2.5 transition-colors">
+        Get Price List
+      </a>
+    </div>
+  </div>
+</article>
