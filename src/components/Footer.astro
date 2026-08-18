@@ -1,6 +1,6 @@
 ---
 import { getCollection } from 'astro:content';
-import { SITE, waLink } from '../data/site';
+import { BRAND, SITE, waLink } from '../data/site';
 import { PROPERTY_TYPES, hubFor } from '../data/propertyTypes';
 
 const locations = (await getCollection('locations')).sort((a, b) => a.data.order - b.data.order);
@@ -10,6 +10,17 @@ const year = new Date().getFullYear();
 <footer class="bg-banyan-deep text-white mt-16">
   <div class="mx-auto max-w-6xl px-4 py-12 grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
     <div>
+      <a href="/" class="inline-block bg-white rounded-xl p-3 mb-4 shadow-card" aria-label={`${BRAND.name} — home`}>
+        <img
+          src={BRAND.logoFull}
+          width="900"
+          height="874"
+          alt={`${BRAND.name} — ${BRAND.strapline}`}
+          class="h-28 sm:h-32 w-auto"
+          loading="lazy"
+          decoding="async"
+        />
+      </a>
       <p class="font-display font-bold text-xl mb-2">{SITE.name}</p>
       <p class="text-sm text-white/70 leading-relaxed mb-4">{SITE.tagline}.</p>
       <a href={`tel:${SITE.phone}`} class="block text-marigold font-semibold mb-1">{SITE.phoneDisplay}</a>

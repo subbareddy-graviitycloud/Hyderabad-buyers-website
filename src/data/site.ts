@@ -41,6 +41,23 @@ export const SITE = {
   },
 } as const;
 
+/**
+ * Brand identity — the logo lockup shown in the header, footer, favicons and
+ * social share cards. All assets live in `public/images/` and are generated
+ * from the master logo artwork (`logo-full.png`).
+ */
+export const BRAND = {
+  /** Company name as it appears in the logo artwork. */
+  name: 'TRCR Infra Developers',
+  strapline: 'Land Development Experts',
+  /** Horizontal lockup (emblem + wordmark) — header. */
+  logo: '/images/logo.png',
+  /** Full artwork with badges — footer and structured data. */
+  logoFull: '/images/logo-full.png',
+  /** Square emblem — favicons and app icons. */
+  logoMark: '/images/logo-mark.png',
+} as const;
+
 /** Pre-filled WhatsApp deep link */
 export function waLink(message: string): string {
   return `https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent(message)}`;

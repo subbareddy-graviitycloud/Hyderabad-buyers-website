@@ -3,7 +3,7 @@ import '../styles/global.css';
 import Navbar from '../components/Navbar.astro';
 import Footer from '../components/Footer.astro';
 import FloatingCTAs from '../components/FloatingCTAs.astro';
-import { SITE } from '../data/site';
+import { BRAND, SITE } from '../data/site';
 
 interface Props {
   title: string;
@@ -20,7 +20,7 @@ interface Props {
 const {
   title,
   description,
-  ogImage = '/images/og-default.svg',
+  ogImage = '/images/og-default.png',
   ogType = 'website',
   noindex = false,
   jsonLd = [],
@@ -38,6 +38,7 @@ const organizationSchema = {
   telephone: SITE.phone,
   email: SITE.email,
   image: ogImageAbs,
+  logo: new URL(BRAND.logoFull, Astro.site).href,
   priceRange: '₹₹',
   address: {
     '@type': 'PostalAddress',
@@ -69,7 +70,9 @@ const allJsonLd = [organizationSchema, ...jsonLd];
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     {noindex && <meta name="robots" content="noindex, nofollow" />}
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/images/favicon-192.png" />
+    <link rel="apple-touch-icon" href="/images/apple-touch-icon.png" />
     <link rel="sitemap" href="/sitemap-index.xml" />
     <meta name="generator" content={Astro.generator} />
 

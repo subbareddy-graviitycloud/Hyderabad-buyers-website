@@ -1,5 +1,5 @@
 ---
-import { SITE, waLink } from '../data/site';
+import { BRAND, SITE, waLink } from '../data/site';
 
 const links = [
   { href: '/plots/', label: 'Plots' },
@@ -14,12 +14,15 @@ const links = [
 
 <header class="sticky top-0 z-50 bg-canvas/95 backdrop-blur border-b border-line">
   <div class="mx-auto max-w-6xl px-4 flex items-center justify-between gap-4 h-16">
-    <a href="/" class="flex items-center gap-2.5 shrink-0" aria-label={`${SITE.name} — home`}>
-      <img src="/favicon.svg" alt="" width="34" height="34" />
-      <span class="font-display font-bold text-lg leading-tight text-ink">
-        {SITE.name.split(' ')[0]}
-        <span class="text-banyan">Property Advisors</span>
-      </span>
+    <a href="/" class="flex items-center shrink-0" aria-label={`${BRAND.name} — home`}>
+      <img
+        src={BRAND.logo}
+        width="760"
+        height="200"
+        alt={`${BRAND.name} — ${BRAND.strapline}`}
+        class="h-10 sm:h-12 w-auto"
+        fetchpriority="high"
+      />
     </a>
 
     <nav class="hidden md:flex items-center gap-6" aria-label="Main">
