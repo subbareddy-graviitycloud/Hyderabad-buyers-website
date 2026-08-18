@@ -1,4 +1,4 @@
-import { SITE } from '../data/site';
+import { BRAND, SITE } from '../data/site';
 
 export function faqSchema(faqs: { q: string; a: string }[]) {
   return {
@@ -31,7 +31,7 @@ export function articleSchema(opts: {
     publisher: {
       '@type': 'Organization',
       name: SITE.name,
-      logo: { '@type': 'ImageObject', url: `${SITE.url}/favicon.svg` },
+      logo: { '@type': 'ImageObject', url: `${SITE.url}${BRAND.logoFull}` },
     },
     ...(opts.image ? { image: new URL(opts.image, SITE.url).href } : {}),
   };

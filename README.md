@@ -152,7 +152,7 @@ Static HTML with near-zero JS: only the lead-form enhancement and the investment
 Both are free-tier friendly for this traffic profile.
 
 ## Replacing placeholder images
-Drop real photos into `public/images/` and reference them from property frontmatter (`image: "/images/my-venture.webp"`). Recommended: 1200×675 WebP, under 150 KB. Also replace `public/images/og-default.svg` with a branded 1200×630 image for richer social sharing.
+Drop real photos into `public/images/` and reference them from property frontmatter (`image: "/images/my-venture.webp"`). Recommended: 1200×675 WebP, under 150 KB. The default social share card is `public/images/og-default.png` (1200×630, generated from the logo artwork); per-page images override it via the `ogImage` prop.
 
 ## Compliance notes
 - Prices shown are labelled indicative; keep them current.
